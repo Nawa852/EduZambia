@@ -9,7 +9,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
 import { 
-  Mail, Lock, User, Eye, EyeOff, Sparkles, ArrowRight, CheckCircle2
+  Mail, Lock, User, Eye, EyeOff, Sparkles, ArrowRight
 } from 'lucide-react';
 import { z } from 'zod';
 import { lovable } from '@/integrations/lovable';
@@ -165,44 +165,19 @@ const AuthPage = () => {
       }}
     >
 
-      {/* Left Panel */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-primary to-primary/80 p-12 text-primary-foreground">
-        <div className="absolute inset-0 opacity-10" style={{backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")"}} />
-        <div className="relative z-10 flex flex-col justify-between h-full">
-          <div>
-            <div className="flex items-center gap-3 mb-12">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm overflow-hidden">
-                <img src={eduIcon} alt="Synapse" className="w-9 h-9" />
-              </div>
-              <span className="text-2xl font-bold">Synapse</span>
-            </div>
-            <h1 className="text-4xl font-bold mb-4">AI-Powered Learning</h1>
-            <p className="text-lg opacity-90">Smart education for students, teachers, parents, and institutions across Zambia.</p>
-          </div>
-          <div className="space-y-3">
-            {['Create your account in seconds', 'Choose your role & get a personalized dashboard', 'AI tutors, quizzes & ECZ resources', 'Connect with teachers, parents & peers'].map((f, i) => (
-              <motion.div key={f} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.1 }} className="flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 text-green-300 shrink-0" />
-                <span className="text-sm">{f}</span>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* Right Panel */}
-      <div className="flex-1 flex items-center justify-center p-6 lg:p-12">
+      <div className="flex-1 flex items-center justify-center px-6 py-12">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
-          <Card className="border-0 shadow-2xl">
+          <Card className="border-0 shadow-none bg-background">
             <CardHeader className="text-center pb-2">
-              <div className="mx-auto mb-4 w-14 h-14 bg-gradient-to-br from-primary to-primary/80 rounded-2xl flex items-center justify-center shadow-lg lg:hidden overflow-hidden">
-                <img src={eduIcon} alt="Synapse" className="w-10 h-10" />
+              <div className="mx-auto mb-6 flex items-center justify-center gap-2.5">
+                <img src={eduIcon} alt="" className="w-9 h-9" /><span className="text-xl font-semibold">Synapse</span>
               </div>
-              <CardTitle className="text-2xl font-bold">
-                {activeTab === 'login' ? 'Welcome Back' : 'Create Your Account'}
+              <CardTitle className="text-3xl font-semibold">
+                {activeTab === 'login' ? 'Good to see you again.' : 'Your next chapter starts here.'}
               </CardTitle>
               <CardDescription>
-                {activeTab === 'login' ? 'Sign in to continue' : 'Sign up first, then choose your role'}
+                {activeTab === 'login' ? 'Your learning space is waiting.' : 'A little curiosity. A world of possibilities.'}
               </CardDescription>
             </CardHeader>
 
@@ -231,7 +206,7 @@ const AuthPage = () => {
 
                 <div className="relative mb-4">
                   <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-                  <div className="relative flex justify-center"><span className="bg-card px-2 text-xs text-muted-foreground">or with email</span></div>
+                  <div className="relative flex justify-center"><span className="bg-background px-2 text-xs text-muted-foreground">or with email</span></div>
                 </div>
 
                 <TabsContent value="login">
@@ -246,14 +221,14 @@ const AuthPage = () => {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <Label htmlFor="login-password">Password</Label>
-                        <button type="button" onClick={handleForgotPassword} className="text-xs text-primary hover:underline">Forgot password?</button>
+                        <Button type="button" variant="link" onClick={handleForgotPassword} className="h-auto p-0 text-xs">Forgot password?</Button>
                       </div>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input id="login-password" type={showPassword ? 'text' : 'password'} placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="pl-10 pr-10" required />
-                        <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                        <Button type="button" variant="ghost" size="icon" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(!showPassword)} className="absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground">
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                        </button>
+                        </Button>
                       </div>
                     </div>
                     <Button type="submit" className="w-full" disabled={loading}>
@@ -283,9 +258,9 @@ const AuthPage = () => {
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <Input id="signup-password" type={showPassword ? 'text' : 'password'} placeholder="Min 8 characters" value={password} onChange={e => setPassword(e.target.value)} className="pl-10 pr-10" required />
-                        <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                        <Button type="button" variant="ghost" size="icon" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(!showPassword)} className="absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground">
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                        </button>
+                        </Button>
                       </div>
                     </div>
                     <div className="space-y-2">

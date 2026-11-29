@@ -1,220 +1,94 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/components/Auth/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/components/ui/use-toast';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  GraduationCap, BookOpen, Users, School, Building2,
-  Stethoscope, Rocket, Code, Wrench, Shield, CheckCircle2, ArrowRight, ArrowLeft, Sparkles
-} from 'lucide-react';
-import synapseLogo from '@/assets/synapse-logo.png';
+import { GraduationCap, BookOpen, Users, School, ArrowRight, ArrowLeft, Check, Loader2 } from 'lucide-react';
+import logo from '@/assets/brandLogo';
 import type { Database } from '@/integrations/supabase/types';
 
 type AppRole = Database['public']['Enums']['app_role'];
-
-const roles: { value: AppRole; label: string; icon: React.ElementType; description: string; color: string; home: string; goals: string[]; comingSoon?: boolean }[] = [
-  { value: 'student', label: 'Student', icon: GraduationCap, description: 'Learn with AI tutors & ECZ resources', color: 'from-blue-500 to-indigo-600', home: '/dashboard', goals: ['Pass ECZ exams', 'Daily AI tutoring', 'Catch up on subjects', 'Just exploring'] },
-  { value: 'teacher', label: 'Teacher', icon: BookOpen, description: 'Create courses & manage students', color: 'from-emerald-500 to-teal-600', home: '/teacher', goals: ['Plan ECZ lessons with AI', 'Grade faster', 'Track my classes', 'Engage parents'] },
-  { value: 'guardian', label: 'Parent / Guardian', icon: Users, description: "Track your child's progress", color: 'from-orange-500 to-amber-600', home: '/family', goals: ["Monitor my child's progress", 'Talk to teachers', 'Limit screen time', 'Help with homework'] },
-  { value: 'institution', label: 'School Admin', icon: School, description: 'Manage your institution', color: 'from-slate-500 to-gray-600', home: '/admin', goals: ['Manage students', 'Track teachers', 'School analytics', 'Communications'] },
-  { value: 'ministry', label: 'Ministry / NGO', icon: Building2, description: 'Oversee education programs', color: 'from-green-500 to-emerald-600', home: '/ministry', goals: ['Policy tracking', 'School registry', 'Interventions', 'Donor impact'], comingSoon: true },
+const roles: { value: AppRole; label: string; icon: React.ElementType; description: string; home: string }[] = [
+  { value: 'student', label: 'Learner', icon: GraduationCap, description: 'A space for your studies.', home: '/dashboard' },
+  { value: 'teacher', label: 'Teacher', icon: BookOpen, description: 'A space for your teaching.', home: '/teacher' },
+  { value: 'guardian', label: 'Parent or guardian', icon: Users, description: 'Stay close to their learning.', home: '/family' },
+  { value: 'institution', label: 'School', icon: School, description: 'Bring your school together.', home: '/admin' },
 ];
 
 const ChooseRolePage = () => {
-  const [step, setStep] = useState<0 | 1 | 2>(0);
-  const [selected, setSelected] = useState<AppRole>('student');
-  const [goal, setGoal] = useState<string>('');
-  const [displayName, setDisplayName] = useState<string>('');
-  const [loading, setLoading] = useState(false);
   const { user } = useAuth();
-  const navigate = useNavigate();
   const { toast } = useToast();
+  const [selected, setSelected] = useState<AppRole>('student');
+  const [personalise, setPersonalise] = useState(false);
+  const [name, setName] = useState(user?.user_metadata?.full_name || '');
+  const [saving, setSaving] = useState(false);
+  const [failure, setFailure] = useState('');
+  const role = roles.find(item => item.value === selected) ?? roles[0];
 
-  useEffect(() => {
-    if (!user) navigate('/auth', { replace: true });
-    else if (user.user_metadata?.full_name) setDisplayName(user.user_metadata.full_name);
-  }, [user, navigate]);
-
-  const activeRole = roles.find(r => r.value === selected)!;
-
-  const handleFinish = async () => {
-    if (!user) return;
-    setLoading(true);
+  const finish = async () => {
+    if (!user || saving) return;
+    setSaving(true);
+    setFailure('');
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({
-          role: selected,
-          full_name: displayName || user.user_metadata?.full_name || null,
-          study_goals: goal || null,
-          preferred_language: localStorage.getItem('synapse-lang') || 'English',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', user.id);
+      const { data, error } = await supabase.from('profiles').update({
+        role: selected,
+        full_name: name.trim() || user.user_metadata?.full_name || null,
+        preferred_language: localStorage.getItem('synapse-lang') || 'English',
+        updated_at: new Date().toISOString(),
+      }).eq('id', user.id).select('id').single();
       if (error) throw error;
-
-      // CRITICAL: bust the profile cache so RoleGuard / PostLoginGate
-      // don't read a stale 'student' role on the destination route.
-      try { localStorage.removeItem('edu-zambia-profile-cache'); } catch {}
+      if (!data) throw new Error('Your profile could not be saved. Please try again.');
+      localStorage.removeItem('edu-zambia-profile-cache');
       localStorage.setItem('edu-zambia-user-type', selected);
-      if (goal) localStorage.setItem('synapse-primary-goal', goal);
       localStorage.removeItem('edu-zambia-needs-role');
-      localStorage.setItem('edu-zambia-show-tour', 'true');
-
-      toast({ title: `Welcome to Synapse${displayName ? `, ${displayName.split(' ')[0]}` : ''}!`, description: `Heading to your ${activeRole.label} workspace.` });
-
-      // Hard reload so every hook (useProfile, RoleGuard, sidebar) picks up
-      // the new role from the DB instead of the stale in-memory cache.
-      window.location.replace(activeRole.home);
-    } catch (error: any) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
-      setLoading(false);
+      localStorage.removeItem('edu-zambia-show-tour');
+      toast({ title: 'Your space is ready.' });
+      window.location.replace(role.home);
+    } catch (error) {
+      setFailure(error instanceof Error ? error.message : 'Could not save your profile. Please try again.');
+      setSaving(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/10 via-background to-accent/10 flex items-center justify-center p-4">
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-3xl">
-        <div className="flex flex-col items-center mb-6">
-          <img src={synapseLogo} alt="Synapse Synapse" className="w-20 h-20 rounded-2xl shadow-xl mb-3" />
-          <p className="text-xs font-semibold tracking-widest text-muted-foreground">LEARN · CONNECT · GROW</p>
+    <div className="min-h-dvh bg-background text-foreground flex flex-col">
+      <header className="flex items-center justify-between px-6 py-6 sm:px-10 border-b border-border/60">
+        <Link to="/" className="flex items-center gap-2.5 font-semibold text-lg"><img src={logo} alt="" className="h-8 w-8 object-contain" />Synapse</Link>
+        <span className="text-xs text-muted-foreground">Your learning, connected.</span>
+      </header>
+      <main className="flex-1 w-full max-w-xl mx-auto px-6 py-12 sm:py-20">
+        <div className="flex items-center gap-2 mb-10" aria-label={personalise ? 'Welcome screen 2 of 2' : 'Welcome screen 1 of 2'}>
+          <span className="h-1 w-10 rounded-full bg-primary" /><span className={`h-1 w-10 rounded-full ${personalise ? 'bg-primary' : 'bg-muted'}`} />
+          <span className="ml-3 text-xs text-muted-foreground">{personalise ? 'A personal touch' : 'Your space'}</span>
         </div>
-
-        <Card className="border-0 shadow-2xl overflow-hidden">
-          <div className="h-1.5 bg-muted">
-            <motion.div className="h-full bg-gradient-to-r from-primary to-accent" animate={{ width: `${((step + 1) / 3) * 100}%` }} />
-          </div>
-
-          <AnimatePresence mode="wait">
-            {step === 0 && (
-              <motion.div key="s0" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                <CardHeader className="text-center">
-                  <CardTitle className="text-2xl font-bold">How will you use Synapse?</CardTitle>
-                  <CardDescription>Pick the role that fits you best — we'll tailor everything around it.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-                    {roles.map((role, i) => (
-                      <motion.button
-                        key={role.value}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.03 }}
-                        type="button"
-                        disabled={role.comingSoon}
-                        onClick={() => !role.comingSoon && setSelected(role.value)}
-                        className={`relative flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left ${
-                          role.comingSoon
-                            ? 'border-border opacity-60 cursor-not-allowed'
-                            : selected === role.value
-                            ? 'border-primary bg-primary/5 shadow-md scale-[1.01]'
-                            : 'border-border hover:border-primary/40 hover:bg-accent/30'
-                        }`}
-                      >
-                        <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${role.color} flex items-center justify-center shrink-0`}>
-                          <role.icon className="w-5 h-5 text-white" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm">{role.label}</p>
-                          <p className="text-xs text-muted-foreground truncate">{role.description}</p>
-                        </div>
-                        {role.comingSoon ? (
-                          <span className="text-[10px] font-semibold uppercase tracking-wider bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded-full shrink-0">Soon</span>
-                        ) : selected === role.value ? (
-                          <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />
-                        ) : null}
-                      </motion.button>
-                    ))}
-                  </div>
-                  <Button onClick={() => setStep(1)} className="w-full" size="lg">
-                    Continue <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </CardContent>
-              </motion.div>
-            )}
-
-            {step === 1 && (
-              <motion.div key="s1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                <CardHeader className="text-center">
-                  <div className={`w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br ${activeRole.color} flex items-center justify-center mb-3 shadow-lg`}>
-                    <activeRole.icon className="w-8 h-8 text-white" />
-                  </div>
-                  <CardTitle className="text-2xl font-bold">What's your #1 goal?</CardTitle>
-                  <CardDescription>As a {activeRole.label.toLowerCase()}, what do you want from Synapse first?</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-                    {activeRole.goals.map((g, i) => (
-                      <motion.button
-                        key={g}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.05 }}
-                        type="button"
-                        onClick={() => setGoal(g)}
-                        className={`flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left ${
-                          goal === g
-                            ? 'border-primary bg-primary/5 shadow-md'
-                            : 'border-border hover:border-primary/40 hover:bg-accent/30'
-                        }`}
-                      >
-                        <Sparkles className={`w-4 h-4 shrink-0 ${goal === g ? 'text-primary' : 'text-muted-foreground'}`} />
-                        <span className="font-medium text-sm">{g}</span>
-                        {goal === g && <CheckCircle2 className="w-5 h-5 text-primary ml-auto shrink-0" />}
-                      </motion.button>
-                    ))}
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => setStep(0)} className="gap-2">
-                      <ArrowLeft className="w-4 h-4" /> Back
-                    </Button>
-                    <Button onClick={() => setStep(2)} className="flex-1" size="lg" disabled={!goal}>
-                      Continue <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </motion.div>
-            )}
-
-            {step === 2 && (
-              <motion.div key="s2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                <CardHeader className="text-center">
-                  <CardTitle className="text-2xl font-bold">What should we call you?</CardTitle>
-                  <CardDescription>One more thing before your personalized workspace opens.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-5">
-                  <div className="space-y-2">
-                    <Label htmlFor="displayName">Your name</Label>
-                    <Input id="displayName" placeholder="e.g. Mwape Banda" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-                  </div>
-
-                  <div className="rounded-xl border bg-muted/30 p-4 text-sm space-y-1">
-                    <p><span className="text-muted-foreground">Role:</span> <span className="font-semibold">{activeRole.label}</span></p>
-                    <p><span className="text-muted-foreground">Goal:</span> <span className="font-semibold">{goal}</span></p>
-                    <p><span className="text-muted-foreground">You'll land in:</span> <span className="font-semibold">{activeRole.home}</span></p>
-                  </div>
-
-                  <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => setStep(1)} className="gap-2">
-                      <ArrowLeft className="w-4 h-4" /> Back
-                    </Button>
-                    <Button onClick={handleFinish} className="flex-1" size="lg" disabled={loading}>
-                      {loading ? 'Setting up…' : <>Enter Synapse <ArrowRight className="w-4 h-4 ml-2" /></>}
-                    </Button>
-                  </div>
-                </CardContent>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </Card>
-      </motion.div>
+        {personalise ? (
+          <>
+            <div className="h-14 w-14 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-6"><role.icon className="h-7 w-7" strokeWidth={1.5} /></div>
+            <h1 className="text-3xl sm:text-4xl font-semibold leading-tight">Make yourself at home.</h1>
+            <p className="mt-3 text-muted-foreground">Welcome to your {role.label.toLowerCase()} space.</p>
+            <form onSubmit={event => { event.preventDefault(); void finish(); }} className="mt-10 space-y-6">
+              <div className="space-y-3"><Label htmlFor="welcome-name">What should we call you? <span className="text-muted-foreground font-normal">(optional)</span></Label><Input id="welcome-name" autoComplete="name" placeholder="Your name" value={name} onChange={event => setName(event.target.value)} className="h-12 bg-muted/30" maxLength={100} /></div>
+              {failure && <p role="alert" className="text-sm text-destructive">{failure}</p>}
+              <Button type="submit" disabled={saving} className="w-full h-12 gap-3">{saving ? <><Loader2 className="h-4 w-4 animate-spin" />Opening your space…</> : <>Let's begin<ArrowRight className="h-4 w-4" /></>}</Button>
+              <div className="flex justify-between"><Button type="button" variant="ghost" disabled={saving} onClick={() => setPersonalise(false)} className="gap-2"><ArrowLeft className="h-4 w-4" />Back</Button><Button type="button" variant="ghost" disabled={saving} onClick={() => void finish()}>Skip for now</Button></div>
+            </form>
+          </>
+        ) : (
+          <>
+            <h1 className="text-3xl sm:text-4xl font-semibold leading-tight">A fresh space.<br />For what comes next.</h1>
+            <p className="mt-4 text-muted-foreground">How will you use Synapse?</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8" role="group" aria-label="Choose your role">
+              {roles.map(item => <Button key={item.value} variant="outline" aria-pressed={selected === item.value} onClick={() => setSelected(item.value)} className={`h-auto min-h-36 p-5 flex flex-col items-start justify-start gap-4 whitespace-normal text-left rounded-lg ${selected === item.value ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'bg-background'}`}><span className="flex w-full items-center justify-between"><item.icon className={`h-6 w-6 ${selected === item.value ? 'text-primary' : 'text-muted-foreground'}`} strokeWidth={1.5} />{selected === item.value && <Check className="h-4 w-4 text-primary" />}</span><span><span className="block font-semibold">{item.label}</span><span className="block text-xs font-normal text-muted-foreground mt-1.5">{item.description}</span></span></Button>)}
+            </div>
+            <Button onClick={() => setPersonalise(true)} className="w-full h-12 mt-8 gap-3">Continue as {role.label.toLowerCase()}<ArrowRight className="h-4 w-4" /></Button>
+          </>
+        )}
+      </main>
+      <footer className="px-6 py-6 text-center text-xs text-muted-foreground">Made for learning in Zambia.</footer>
     </div>
   );
 };
-
 export default ChooseRolePage;
