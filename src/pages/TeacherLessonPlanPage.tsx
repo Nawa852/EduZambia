@@ -292,7 +292,7 @@ Always produce exactly 4 specific outcomes and exactly 5 activity phases in the 
         className: aiGrade,
         topic: data.topic ?? aiTopic,
         subTopic: data.subTopic ?? '',
-        specificOutcomes: Array.isArray(data.specificOutcomes) ? [...data.specificOutcomes, '', '', '', ''].slice(0, 4) : p.specificOutcomes,
+        specificOutcomes: curriculum?.subject?.verification_status === 'syllabus_verified' && curriculum.topic?.objectives?.length ? curriculum.topic.objectives : Array.isArray(data.specificOutcomes) ? [...data.specificOutcomes, '', '', '', ''].slice(0, 4) : p.specificOutcomes,
         rationale: data.rationale ?? '',
         prerequisiteKnowledge: data.prerequisiteKnowledge ?? '',
         teachingAids: data.teachingAids ?? '',

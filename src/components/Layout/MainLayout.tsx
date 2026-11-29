@@ -88,7 +88,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
 
       <div className={`${focusedWorkspace ? 'creation-workspace' : ''} min-h-dvh flex w-full max-w-full bg-background overflow-visible`}>
         {/* Sidebar: desktop only */}
-        <div className="hidden lg:block">
+        <div className={focusedWorkspace ? 'hidden' : 'hidden lg:block'}>
           <RoleBasedSidebar />
         </div>
         

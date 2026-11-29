@@ -11,3 +11,4 @@
 - Student and teacher home share WorkspaceHome and plus-menu creation sheets; WorkspaceRouteGate redirects retired standalone screens to the three canonical workspace destinations, while embedded creators and owner-scoped stored notes remain intact to prevent data loss.
 - Scope creation-workspace theme tokens to student/teacher layouts and creation dialogs so reference-inspired styling does not change other stakeholder interfaces.
 - Print creation documents and report cards through an isolated cloned document surface so exports omit navigation, modal chrome, and inactive review tabs.
+- Source-checked curriculum drafts retain topic codes, outcome summaries and PDF-page provenance deterministically; generated teaching detail remains reviewable, and copyrighted source documents are linked rather than mirrored.

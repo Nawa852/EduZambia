@@ -7,4 +7,5 @@ test('copied text requires licence and attribution; source links cannot be read 
   expect(canReadImportedMaterial({...book,license_url:null})).toBe(false);
   expect(canReadImportedMaterial({...book,attribution:null})).toBe(false);
   expect(canReadImportedMaterial({...book,import_status:'link_only'})).toBe(false);
+  expect(canReadImportedMaterial({...book,license_url:'https://creativecommons.org/licenses/by-nc/3.0/'})).toBe(false);
 });

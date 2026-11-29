@@ -34,7 +34,7 @@ export const CurriculumPicker: React.FC<Props> = ({ onChange, depth = 'competenc
   useEffect(() => { listSubjects().then(setSubjects).catch(() => setSubjects([])); }, []);
 
   const grades = useMemo(() => Array.from(new Set(subjects.map((s) => s.grade))), [subjects]);
-  const gradeSubjects = subjects.filter((s) => s.grade === grade);
+  const gradeSubjects = subjects.filter((s) => s.grade === grade).sort((a,b) => Number(b.verification_status === 'syllabus_verified') - Number(a.verification_status === 'syllabus_verified'));
   const subject = subjects.find((s) => s.id === subjectId) ?? null;
   const topic = topics.find((t) => t.id === topicId) ?? null;
   const competence = competences.find((c) => c.id === competenceId) ?? null;
@@ -69,13 +69,14 @@ export const CurriculumPicker: React.FC<Props> = ({ onChange, depth = 'competenc
           <SelectTrigger aria-label="Topic" className="h-10 w-52 max-w-full rounded-lg"><SelectValue placeholder={subjectId && !topics.length ? 'No topics yet' : 'Topic'} /></SelectTrigger>
           <SelectContent>{topics.map((t) => <SelectItem key={t.id} value={t.id}>{t.code ? `${t.code} ` : ''}{t.title}</SelectItem>)}</SelectContent>
         </Select>
-      {depth === 'competence' && (
+      {depth === 'competence' && topicComps.length > 0 && (
         <Select value={competenceId} onValueChange={setCompetenceId} disabled={!topicComps.length}>
           <SelectTrigger aria-label="Specific competence" className="h-10 w-64 max-w-full rounded-lg"><SelectValue placeholder="Specific competence" /></SelectTrigger>
           <SelectContent>{topicComps.map((c) => <SelectItem key={c.id} value={c.id}>{c.code} · {c.title}</SelectItem>)}</SelectContent>
         </Select>
       )}
-      {subject && <p className="w-full text-xs text-muted-foreground">{subject.verification_status === 'syllabus_verified' ? 'Syllabus verified' : 'Draft curriculum · awaiting syllabus verification'}{subject.syllabus_url && <> · <a className="text-primary underline" href={subject.syllabus_url} target="_blank" rel="noreferrer">Syllabus source</a></>}</p>}
+      {subject && <p className="w-full text-xs text-muted-foreground">{subject.verification_status === 'syllabus_verified' ? 'Topic scope source-checked · review generated drafts' : 'Draft curriculum · awaiting syllabus verification'}{subject.syllabus_url && <> · <a className="text-primary underline" href={`${subject.syllabus_url}${topic?.source_page ? `#page=${topic.source_page}` : ''}`} target="_blank" rel="noreferrer">{topic?.source_page ? `Source · PDF page ${topic.source_page}` : 'Syllabus source'}</a></>}</p>}
+      {topic && !!topic.objectives?.length && <ul className="w-full list-disc pl-5 space-y-1 text-xs text-muted-foreground">{topic.objectives.map(outcome => <li key={outcome}>{outcome}</li>)}</ul>}
     </div>
   );
 };

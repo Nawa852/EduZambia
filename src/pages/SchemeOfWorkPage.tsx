@@ -19,6 +19,7 @@ import { DocumentFlow } from '@/components/Teacher/DocumentFlow';
 import { Label } from '@/components/ui/label';
 import { invokeLessonGenerator } from '@/lib/lessonGeneration';
 import { createNote } from '@/lib/notesWorkspace';
+import { groundSchemeWeek } from '@/lib/curriculumGrounding';
 
 interface Week {
   wk: number;
@@ -144,8 +145,6 @@ const SchemeOfWorkPage: React.FC = () => {
       grade: gradeLabel(syl.grade).replace(/^Grade /, ''),
       weeks: p.weeks.map((w, i) => {
         const wk = i + 1;
-        if (wk === 7) return { ...w, wk, topic: 'REVISION', subTopic: 'Revision of weeks 1–6', specificOutcomes: 'Consolidate competences covered so far', content: '', skills: '', values: '', references: '' };
-        if (wk === 13) return { ...w, wk, topic: 'END OF TERM TEST', subTopic: 'Assessment', specificOutcomes: 'Assess competences covered this term', content: '', skills: '', values: '', references: '' };
         const item = queue[qi++];
         if (!item) return { ...w, wk };
         return {
@@ -153,7 +152,7 @@ const SchemeOfWorkPage: React.FC = () => {
           topic: `${item.t.code ?? ''} ${item.t.title}`.trim(),
           subTopic: item.c ? `${item.c.code}` : '',
           specificOutcomes: item.c ? item.c.title : (item.t.objectives ?? []).join('; '),
-          references: [subject.framework, subject.source_title, subject.syllabus_url, subject.verification_status === 'syllabus_verified' ? 'Verified syllabus' : 'Draft — verify against CDC syllabus'].filter(Boolean).join('; '),
+          references: [subject.framework, subject.source_title, subject.syllabus_url, item.t.source_page ? `PDF page ${item.t.source_page}` : '', subject.verification_status === 'syllabus_verified' ? 'Source-checked topic scope' : 'Draft — verify against CDC syllabus'].filter(Boolean).join('; '),
         };
       }),
     }));
@@ -166,14 +165,14 @@ const SchemeOfWorkPage: React.FC = () => {
     if (!syl?.subject || !syl.topics.length) { toast.error('Choose a curriculum subject with topics first'); return; }
     setLoading(true);
     try {
-      const sys = `Create a Zambian teacher's scheme of work. Return ONLY a JSON object {"weeks":[{"wk":1,"topic":"","subTopic":"","specificOutcomes":"","content":"","skills":"","values":"","references":""}]} with exactly 13 ordered weeks. Use only the supplied curriculum topics and outcomes; never invent official codes or references. Preserve draft status when unverified. Week 7 is revision and week 13 is a test. Expand teaching content, skills and values with realistic low-resource activities. Curriculum context: ${JSON.stringify(syl)}`;
+      const sys = `Create a Zambian teacher's scheme of work. Return ONLY a JSON object {"weeks":[{"wk":1,"topic":"","subTopic":"","specificOutcomes":"","content":"","skills":"","values":"","references":""}]} with exactly 13 ordered weeks. Use only the supplied curriculum topics and outcomes in source order; never invent official codes or references. Preserve draft status when unverified. Do not invent mandated revision or exam weeks: these are school scheduling decisions, not syllabus facts. Expand teaching content, skills and values with realistic low-resource activities. Curriculum context: ${JSON.stringify(syl)}`;
       const { data, error } = await invokeLessonGenerator(supabase, {
         subject: syl.subject.name, grade: gradeLabel(syl.grade), topic: `Term ${s.term} scheme of work`, duration: '13 weeks', systemOverride: sys, jsonOnly: true,
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       const sourceReference = [syl.subject.framework, syl.subject.source_title, syl.subject.syllabus_url, syl.subject.verification_status === 'syllabus_verified' ? 'Verified syllabus' : 'Draft — verify against CDC syllabus'].filter(Boolean).join('; ');
-      const arr = parseSchemeDraft(data?.lessonPlan ?? '').map((week) => ({ ...week, references: sourceReference }));
+      const arr = parseSchemeDraft(data?.lessonPlan ?? '').map((week,index) => syl.subject?.verification_status === 'syllabus_verified' ? groundSchemeWeek(week, syl.topics[index], sourceReference) : ({ ...week, references: sourceReference }));
       setS((p) => ({
         ...p,
         subject: syl.subject?.name ?? p.subject,

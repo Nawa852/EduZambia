@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Search, MessageCircle, User, Settings, LogOut, Bookmark } from 'lucide-react';
 import { NotificationBell } from '@/components/Notifications/NotificationBell';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
@@ -12,13 +12,14 @@ import {
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAuth } from '@/components/Auth/AuthProvider';
 import { useProfile } from '@/hooks/useProfile';
-import { roleLabels } from '@/components/Sidebar/sidebarConfig';
+import { roleLabels, getPrimaryNavigationByRole, matchesNavItem } from '@/components/Sidebar/sidebarConfig';
 import { isStudentNavVisible } from '@/config/studentFeatures';
 import { MobileSidebarDrawer } from '@/components/Layout/MobileSidebarDrawer';
 import eduMark from '@/assets/brandLogo';
 
 export const TopNavbar = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { signOut } = useAuth();
   const { profile } = useProfile();
   const role = (profile?.role as string) || 'student';
@@ -40,17 +41,17 @@ export const TopNavbar = () => {
       <div className="flex h-14 items-center px-3 sm:px-4 gap-2">
 
         {/* Desktop sidebar trigger */}
-        <SidebarTrigger className="hidden lg:flex shrink-0 -ml-1 text-muted-foreground hover:text-foreground transition-colors" />
+        {!focusedWorkspace && <SidebarTrigger className="hidden lg:flex shrink-0 -ml-1 text-muted-foreground hover:text-foreground transition-colors" />}
         
         {/* Mobile: Drawer trigger + Logo */}
-        <div className="flex items-center gap-1.5 lg:hidden flex-1 min-w-0">
-          <MobileSidebarDrawer />
+        <div className={`flex items-center gap-1.5 ${focusedWorkspace ? 'lg:flex-none lg:w-48' : 'lg:hidden'} flex-1 min-w-0`}>
+          {!focusedWorkspace && <MobileSidebarDrawer />}
           <img src={eduMark} alt="Synapse" className="w-7 h-7 shrink-0 rounded-lg shadow-sm" />
           <span className="font-bold text-[15px] text-foreground truncate">Synapse</span>
         </div>
 
         {/* Desktop: Search center */}
-        <div className="hidden lg:flex flex-1 justify-center">
+        {focusedWorkspace ? <div className="hidden lg:flex flex-1 justify-center"><div className="flex gap-1 rounded-lg border border-border bg-secondary/60 p-1" role="navigation" aria-label="Workspace tabs">{getPrimaryNavigationByRole(role).map(item => <Button key={item.url} variant="ghost" aria-current={matchesNavItem(location.pathname,item) ? 'page' : undefined} onClick={() => navigate(item.url)} className={`h-8 px-5 gap-2 ${matchesNavItem(location.pathname,item) ? 'bg-accent text-foreground' : 'text-muted-foreground'}`}><item.icon className="h-4 w-4" />{item.title}</Button>)}</div></div> : <div className="hidden lg:flex flex-1 justify-center">
           <Button variant="ghost"
             onClick={openCommandPalette}
             className="flex items-center gap-3 h-9 w-full max-w-md px-4 rounded-xl bg-secondary/60 border border-border/50 text-muted-foreground hover:bg-secondary transition-colors text-sm cursor-pointer group"
@@ -59,7 +60,7 @@ export const TopNavbar = () => {
             <span className="flex-1 text-left text-muted-foreground/50">Search anything...</span>
             <kbd className="ml-auto px-1.5 py-0.5 rounded-md bg-muted/50 text-[9px] font-mono border border-border/15 text-muted-foreground/40">⌘K</kbd>
           </Button>
-        </div>
+        </div>}
 
         {/* Right actions */}
         <div className="flex items-center gap-0.5">
