@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Download, Printer, Save, ArrowLeft, Loader2, Sparkles } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import 'katex/dist/katex.min.css';
 import { Document, Packer, Paragraph } from 'docx';
 import { saveAs } from 'file-saver';
 import { toast } from 'sonner';
@@ -77,9 +80,9 @@ export default function GeneratedDocument({ kind }: { kind: CreationKind }) {
       <div className="flex flex-wrap gap-2 print:hidden"><Button variant="ghost" onClick={() => setReview(false)}><ArrowLeft className="mr-2 h-4 w-4" />Settings</Button><Button onClick={save} disabled={saving || saved}><Save className="mr-2 h-4 w-4" />{saved ? 'Saved' : 'Save'}</Button><Button variant="outline" onClick={exportWord}><Download className="mr-2 h-4 w-4" />Word</Button><Button variant="outline" onClick={() => window.print()}><Printer className="mr-2 h-4 w-4" />Print / PDF</Button></div>
       <p className="text-xs text-muted-foreground">Draft · {curriculum?.subject?.verification_status === 'syllabus_verified' ? 'Source syllabus verified; review generated content' : 'Curriculum alignment not verified'}</p>
       <Tabs defaultValue="document"><TabsList className="print:hidden"><TabsTrigger value="document">Document</TabsTrigger><TabsTrigger value="edit">Edit</TabsTrigger>{document.markingKey && <TabsTrigger value="key">Marking key</TabsTrigger>}</TabsList>
-        <TabsContent value="document" className="workspace-paper">{cover && kind === 'assessment' && <div className="space-y-4 border-b border-border py-8 mb-6 text-center"><h2 className="text-xl font-semibold">ECZ-style practice paper</h2><p>{curriculum?.subject?.name} · {gradeLabel(curriculum?.grade ?? '')} · {duration} minutes</p><p>Candidate name: ____________________</p><p>Candidate number: ____________________</p><p className="text-xs text-muted-foreground">Synapse practice material — not issued or endorsed by ECZ</p></div>}<h2 className="text-2xl font-semibold mb-4">{document.title}</h2><div className="prose prose-sm dark:prose-invert max-w-none break-words"><ReactMarkdown remarkPlugins={[remarkGfm]}>{document.body}</ReactMarkdown></div></TabsContent>
+        <TabsContent value="document" className="workspace-paper">{cover && kind === 'assessment' && <div className="space-y-4 border-b border-border py-8 mb-6 text-center"><h2 className="text-xl font-semibold">ECZ-style practice paper</h2><p>{curriculum?.subject?.name} · {gradeLabel(curriculum?.grade ?? '')} · {duration} minutes</p><p>Candidate name: ____________________</p><p>Candidate number: ____________________</p><p className="text-xs text-muted-foreground">Synapse practice material — not issued or endorsed by ECZ</p></div>}<h2 className="text-2xl font-semibold mb-4">{document.title}</h2><div className="prose prose-sm dark:prose-invert max-w-none break-words"><ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{document.body}</ReactMarkdown></div></TabsContent>
         <TabsContent value="edit" className="space-y-3"><Input aria-label="Document title" value={document.title} onChange={e => {setDocument({...document,title:e.target.value});setSaved(false);}} /><Textarea aria-label="Document body" rows={18} value={document.body} onChange={e => {setDocument({...document,body:e.target.value});setSaved(false);}} />{document.markingKey && <Textarea aria-label="Edit marking key" rows={8} value={document.markingKey} onChange={e => {setDocument({...document,markingKey:e.target.value});setSaved(false);}} />}</TabsContent>
-        <TabsContent value="key" className="prose prose-sm dark:prose-invert max-w-none"><ReactMarkdown remarkPlugins={[remarkGfm]}>{document.markingKey}</ReactMarkdown></TabsContent>
+        <TabsContent value="key" className="prose prose-sm dark:prose-invert max-w-none"><ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{document.markingKey}</ReactMarkdown></TabsContent>
       </Tabs>
     </>}
   </div>;

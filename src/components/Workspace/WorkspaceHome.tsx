@@ -38,8 +38,10 @@ type Recent = { id: string; title: string; content: string; updated_at: string }
 export default function WorkspaceHome({ role, userName }: { role: string; userName: string }) {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
-  const [open, setOpen] = useState(params.has('create'));
-  const [tool, setTool] = useState<string | null>(params.get('create') || null);
+  const legacyTools: Record<string,string> = { 'lesson-plans':'lesson-plan', 'scheme-of-work':'scheme', 'test-generator':'assessment', 'analytics':'results', 'gradebook':'results', 'library':'library' };
+  const initialTool = params.get('create') || legacyTools[params.get('tab') || ''] || null;
+  const [open, setOpen] = useState(!!initialTool);
+  const [tool, setTool] = useState<string | null>(initialTool);
   const [recent, setRecent] = useState<Recent[]>([]);
   const [selected, setSelected] = useState<Recent | null>(null);
   const [query, setQuery] = useState('');
@@ -57,7 +59,7 @@ export default function WorkspaceHome({ role, userName }: { role: string; userNa
   }, [user]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { if (params.has('create')) { setTool(params.get('create') || null); setOpen(true); } }, [params]);
-  const close = () => { setOpen(false); setTool(null); const next = new URLSearchParams(params); next.delete('create'); setParams(next,{replace:true}); void load(); };
+  const close = () => { setOpen(false); setTool(null); const next = new URLSearchParams(params); next.delete('create'); next.delete('tab'); setParams(next,{replace:true}); void load(); };
   const start = () => { setTool(null); setOpen(true); };
   const allowed = options.filter(option => canCreateForRole(role,option.id));
   const visible = recent.filter(n => n.title.toLowerCase().includes(query.toLowerCase()));
