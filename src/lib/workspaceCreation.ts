@@ -3,6 +3,10 @@ import { z } from 'zod';
 // Synapse's own formats, not an asserted copy of Nzelu's private templates.
 export const PAPER_TYPES = ['Topic quiz', 'Multiple choice', 'Short answer', 'Structured questions', 'Essay paper', 'True or false', 'Fill in the blanks', 'Matching pairs', 'Diagnostic test', 'Class test', 'Practical assessment', 'End-of-unit test', 'End-of-term exam', 'Mock exam'] as const;
 export type CreationKind = 'assessment' | 'notes' | 'activities' | 'pictures' | 'forecast' | 'record';
+export function sourceGrade(kind: CreationKind, selectedGrade?: string): string {
+  if (selectedGrade) return selectedGrade;
+  return kind === 'pictures' ? 'Early childhood (not secondary school)' : 'Not specified — do not invent a grade';
+}
 
 export const generatedDocumentSchema = z.object({
   title: z.string().min(1),

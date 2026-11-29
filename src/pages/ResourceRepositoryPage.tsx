@@ -42,7 +42,7 @@ function formatSize(bytes?: number | null) {
   return `${v.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
 }
 
-const ResourceRepositoryPage: React.FC = () => {
+const ResourceRepositoryPage = ({ embedded = false }: { embedded?: boolean }) => {
   const { profile } = useProfile();
   const [items, setItems] = useState<RepositoryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -119,14 +119,14 @@ const ResourceRepositoryPage: React.FC = () => {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6 space-y-6">
-      <header>
+      {!embedded && <header>
         <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
           <FolderOpen className="w-5 h-5 text-primary" /> Resource Repository
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
           Every upload across Synapse lands here, automatically filed by role, subject and file type.
         </p>
-      </header>
+      </header>}
 
       <Card
         className="border-dashed"

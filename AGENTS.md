@@ -10,3 +10,4 @@
 - Open educational imports use a separate source-URL-deduplicated catalogue with protected admin writes; full text requires recorded per-item licence and attribution, and reading levels never imply official curriculum verification.
 - Student and teacher home share WorkspaceHome and plus-menu creation sheets; WorkspaceRouteGate redirects retired standalone screens to the three canonical workspace destinations, while embedded creators and owner-scoped stored notes remain intact to prevent data loss.
 - Scope creation-workspace theme tokens to student/teacher layouts and creation dialogs so reference-inspired styling does not change other stakeholder interfaces.
+- Print creation documents and report cards through an isolated cloned document surface so exports omit navigation, modal chrome, and inactive review tabs.

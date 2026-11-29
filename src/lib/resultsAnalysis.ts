@@ -1,6 +1,16 @@
 import Papa from 'papaparse';
 
 export interface MarkRow { name: string; sex: string; subject: string; mark: number; maximum: number; }
+/** Convert common OCR table spacing to editable CSV, never silently accept marks. */
+export function reviewPhotoMarks(text: string): string {
+  const lines = text.trim().split(/\r?\n/).filter(line => line.trim());
+  if (!lines.length) throw new Error('No text could be read from this photo. Try a clearer image.');
+  if (lines[0].includes(',')) return lines.join('\n');
+  const table = lines.map(line => line.trim().split(/\t+|\s{2,}|\s*\|\s*/).filter(Boolean));
+  const headers = table[0].map(cell => cell.toLowerCase().trim());
+  if (!headers.some(header => ['name', 'student'].includes(header)) || !headers.some(header => ['mark', 'score'].includes(header))) throw new Error('The photo table could not be mapped safely. Paste the extracted names and marks into CSV columns before analysis.');
+  return Papa.unparse(table);
+}
 export function parseMarks(text: string): MarkRow[] {
   const parsed = Papa.parse<Record<string, string>>(text.trim(), { header: true, skipEmptyLines: true, transformHeader: h => h.trim().toLowerCase() });
   if (parsed.errors.length) throw new Error('Some rows could not be read. Check the columns and separators.');
