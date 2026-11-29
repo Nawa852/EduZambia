@@ -16,3 +16,5 @@
 - Save successful Solve conversations as tagged owner-scoped notes and exclude them from Study Sets; this keeps answer history private and reloadable without storing uploaded binary attachments in history.
 - Use lazy-opened, disposable Three.js teaching models for Apps; label simplified scale and preserve non-3D learning text when WebGL is unavailable.
 - Study-kit, study-chat and workplace inference use the server-only AI Gateway SDK with authenticated end-user guards; this replaces broken legacy API transport without exposing inference credentials to clients.
+- Teacher classroom tools remain embedded in the shared workspace; term files reuse owner-scoped document notes, source snapshots travel with saved plans, and schemes preassign syllabus topics before inference to prevent false provenance or disconnected term workflows.
+- Class-enrollment policies use a caller-scoped ownership helper to break cross-table recursion; teacher guardian recipients are resolved through a teaching-connection-checked function rather than exposing guardian-link contact records.

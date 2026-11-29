@@ -48,6 +48,12 @@ export function getNavigationByRole(role: string): NavGroup[] {
   ] }, { label: 'More', items: [
     { title: 'Resources', url: '/resources', icon: FolderOpen },
     { title: 'Community', url: '/community', icon: Users },
+    ...(role === 'teacher' ? [
+      { title: 'My Term File', url: '/dashboard?create=term-file', icon: FileText },
+      { title: 'Classes', url: '/dashboard?create=classes', icon: GraduationCap },
+      { title: 'Students & parents', url: '/dashboard?create=students', icon: Users },
+      { title: 'Marking', url: '/dashboard?create=grading', icon: ClipboardCheck },
+    ] : []),
   ] }];
   switch (role) {
     case 'teacher': return teacherNavigation;

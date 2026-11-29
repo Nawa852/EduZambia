@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Loader2 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   listSubjects, listTopics, listCompetences, gradeLabel,
@@ -30,8 +32,16 @@ export const CurriculumPicker: React.FC<Props> = ({ onChange, depth = 'competenc
   const [topicId, setTopicId] = useState('');
   const [competences, setCompetences] = useState<CurriculumCompetence[]>([]);
   const [competenceId, setCompetenceId] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
 
-  useEffect(() => { listSubjects().then(setSubjects).catch(() => setSubjects([])); }, []);
+  useEffect(() => {
+    let current = true;
+    setLoading(true);setError(false);
+    listSubjects().then(rows => {if(current)setSubjects(rows);}).catch(() => {if(current)setError(true);}).finally(() => {if(current)setLoading(false);});
+    return () => {current=false;};
+  }, [retry]);
 
   const grades = useMemo(() => Array.from(new Set(subjects.map((s) => s.grade))), [subjects]);
   const gradeSubjects = subjects.filter((s) => s.grade === grade).sort((a,b) => Number(b.verification_status === 'syllabus_verified') - Number(a.verification_status === 'syllabus_verified'));
@@ -40,12 +50,16 @@ export const CurriculumPicker: React.FC<Props> = ({ onChange, depth = 'competenc
   const competence = competences.find((c) => c.id === competenceId) ?? null;
 
   useEffect(() => {
+    let current = true;
     setTopics([]); setTopicId(''); setCompetences([]); setCompetenceId('');
     if (!subjectId) return;
     listTopics(subjectId).then(async (t) => {
+      if (!current) return;
       setTopics(t);
-      setCompetences(await listCompetences(t.map((x) => x.id)));
-    }).catch(() => undefined);
+      const comps = await listCompetences(t.map((x) => x.id));
+      if(current)setCompetences(comps);
+    }).catch(() => {if(current)setError(true);});
+    return () => {current=false;};
   }, [subjectId]);
 
   useEffect(() => {
@@ -57,6 +71,8 @@ export const CurriculumPicker: React.FC<Props> = ({ onChange, depth = 'competenc
 
   return (
     <div className={`flex flex-wrap gap-2 max-w-full ${className ?? ''}`}>
+      {loading && <span role="status" className="w-full flex gap-2 items-center text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading curricula…</span>}
+      {error && <div role="alert" className="w-full flex flex-wrap gap-2 items-center text-sm"><span>Could not load curriculum data.</span><Button variant="outline" size="sm" onClick={() => {setSubjectId('');setRetry(value => value+1);}}>Retry</Button></div>}
       <Select value={grade} onValueChange={(v) => { setGrade(v); setSubjectId(''); }}>
         <SelectTrigger aria-label="Grade or form" className="h-10 w-32 max-w-full rounded-lg"><SelectValue placeholder="Grade" /></SelectTrigger>
         <SelectContent>{grades.map((g) => <SelectItem key={g} value={g}>{gradeLabel(g)}</SelectItem>)}</SelectContent>

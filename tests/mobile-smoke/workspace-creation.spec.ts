@@ -16,16 +16,19 @@ test('early-childhood worksheets never receive the secondary-school default grad
 test('student and teacher workspaces retain canonical workspace and account screens', () => {
   for (const role of ['student', 'teacher']) {
     for (const path of ['/dashboard', '/resources', '/community', '/profile']) expect(workspaceRedirect(role, path)).toBeNull();
-    for (const path of ['/ai', '/practice', '/teacher/classes', '/student/analytics']) expect(workspaceRedirect(role, path)).toBe('/dashboard');
+    for (const path of ['/ai', '/practice', '/student/analytics']) expect(workspaceRedirect(role, path)).toBe('/dashboard');
   }
   expect(workspaceRedirect('guardian', '/family')).toBeNull();
   expect(workspaceRedirect('teacher', '/lesson-planner')).toBe('/dashboard?create=lesson-plan');
   expect(workspaceRedirect('student', '/lesson-planner')).toBe('/dashboard');
+  expect(workspaceRedirect('teacher', '/teacher/classes')).toBe('/dashboard?create=classes');
+  expect(workspaceRedirect('student', '/teacher/classes')).toBe('/dashboard');
+  expect(workspaceRedirect('teacher', '/teacher/students')).toBe('/dashboard?create=students');
 });
 test('student and teacher primary navigation is Study Sets Solve Apps only', () => {
   for (const role of ['student', 'teacher']) {
     expect(getPrimaryNavigationByRole(role).map(item=>item.title)).toEqual(['Study Sets','Solve','Apps']);
-    expect(getNavigationByRole(role)[1].items.map(item=>item.title)).toEqual(['Resources','Community']);
+    expect(getNavigationByRole(role)[1].items.slice(0,2).map(item=>item.title)).toEqual(['Resources','Community']);
   }
 });
 test('workspace query selects exactly one primary tab and survives creation links', () => {
@@ -44,6 +47,9 @@ test('teacher planning and results are not exposed as student creation tools', (
   expect(canCreateForRole('student','lesson-plan')).toBe(false);
   expect(canCreateForRole('teacher','lesson-plan')).toBe(true);
   expect(canCreateForRole('student','assessment')).toBe(true);
+  expect(canCreateForRole('student','term-file')).toBe(false);
+  expect(canCreateForRole('student','students')).toBe(false);
+  expect(canCreateForRole('teacher','term-file')).toBe(true);
 });
 test('generated document rejects empty output before saving', () => {
   expect(()=>parseGeneratedDocument('{"title":"Test","body":""}')).toThrow();

@@ -1,0 +1,1 @@
+ALTER TABLE public.guardian_links ALTER COLUMN phone SET DEFAULT '';

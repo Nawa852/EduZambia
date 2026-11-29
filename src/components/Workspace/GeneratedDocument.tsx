@@ -19,17 +19,26 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { CurriculumPicker, type CurriculumSelection } from '@/components/Curriculum/CurriculumPicker';
 import { supabase } from '@/integrations/supabase/client';
 import { invokeLessonGenerator } from '@/lib/lessonGeneration';
-import { createNote } from '@/lib/notesWorkspace';
+import { createNote, updateNote, listNotes, type WorkspaceNote } from '@/lib/notesWorkspace';
+import { useEffect } from 'react';
+import { manualTeacherSource, sourceText, type TeacherSource } from '@/lib/teacherWorkspace';
 import { gradeLabel } from '@/lib/curriculum';
 import { PAPER_TYPES, parseGeneratedDocument, practiceCover, sourceGrade, type CreationKind } from '@/lib/workspaceCreation';
 import { printWorkspaceElement } from '@/lib/printWorkspace';
 
-export default function GeneratedDocument({ kind }: { kind: CreationKind }) {
+export default function GeneratedDocument({ kind, initialSource = '' }: { kind: CreationKind; initialSource?: string }) {
   const printRef = useRef<HTMLDivElement>(null);
   const [curriculum, setCurriculum] = useState<CurriculumSelection | null>(null);
   const [topics, setTopics] = useState<string[]>([]);
   const [brief, setBrief] = useState('');
-  const [source, setSource] = useState('');
+  const [source, setSource] = useState(initialSource);
+  const [sourceSnapshot, setSourceSnapshot] = useState<TeacherSource>(manualTeacherSource);
+  const [noteId, setNoteId] = useState<string | null>(null);
+  const [sourceDocuments, setSourceDocuments] = useState<WorkspaceNote[]>([]);
+  useEffect(() => {
+    if (!['forecast','record'].includes(kind)) return;
+    listNotes().then(notes => setSourceDocuments(notes.filter(note => note.tags.includes('scheme') && note.tags.includes('workspace-document')))).catch(() => toast.error('Could not load saved schemes'));
+  }, [kind]);
   const [paperType, setPaperType] = useState<string>(PAPER_TYPES[0]);
   const [duration, setDuration] = useState('40');
   const [questions, setQuestions] = useState('10');
@@ -54,13 +63,14 @@ export default function GeneratedDocument({ kind }: { kind: CreationKind }) {
       const parsed = parseGeneratedDocument(data?.lessonPlan ?? '');
       if (kind === 'assessment' && !parsed.markingKey.trim()) throw new Error('The marking key was missing. Please generate again.');
       setDocument(parsed); setSaved(false); setReview(true);
+      setSourceSnapshot(curriculum?.subject ? {url:curriculum.subject.syllabus_url,title:curriculum.subject.source_title,status:curriculum.subject.verification_status,framework:curriculum.subject.framework} : manualTeacherSource);
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Could not generate this document'); }
     finally { setBusy(false); }
   };
   const save = async () => {
     if (!document || saving) return;
     setSaving(true);
-    try { await createNote({ title: document.title, content: `${document.body}\n\n## Marking key\n${document.markingKey}\n\nSource: ${curriculum?.subject?.syllabus_url || 'User-provided source'}\nCurriculum verification: ${curriculum?.subject?.verification_status || 'Not verified'}`, tags: ['workspace-document', kind, curriculum?.subject?.name ?? 'source-based'] }); setSaved(true); toast.success('Saved to your workspace'); }
+    try { const patch = { title: document.title, content: `${document.body}${document.markingKey ? `\n\n## Marking key\n${document.markingKey}` : ''}\n\n${sourceText(sourceSnapshot)}`, tags: ['workspace-document', kind, curriculum?.subject?.name ?? 'source-based'] }; if (noteId) await updateNote(noteId, patch); else { const note = await createNote(patch);setNoteId(note.id); } setSaved(true); toast.success('Saved to your workspace'); }
     catch (e) { toast.error(e instanceof Error ? e.message : 'Save failed'); }
     finally { setSaving(false); }
   };
@@ -73,6 +83,7 @@ export default function GeneratedDocument({ kind }: { kind: CreationKind }) {
   return <div className="space-y-5">
     {!review ? <>
       <h2 className="text-xl font-semibold">What are you {kind === 'assessment' ? 'assessing' : 'teaching'}?</h2>
+      {sourceDocuments.length > 0 && <Select onValueChange={id => {const note = sourceDocuments.find(item => item.id === id);if(note)setSource(note.content);}}><SelectTrigger aria-label="Start from saved scheme"><SelectValue placeholder="Start from a saved scheme" /></SelectTrigger><SelectContent>{sourceDocuments.map(note => <SelectItem key={note.id} value={note.id}>{note.title}</SelectItem>)}</SelectContent></Select>}
       <CurriculumPicker depth="topic" onChange={selection => { setCurriculum(selection); setTopics(old => old.filter(id => selection.topics.some(t => t.id === id))); }} />
       {curriculum?.topics.length ? <fieldset className="space-y-2"><legend className="mb-2 text-sm font-medium">Include syllabus topics</legend><div className="grid gap-2 sm:grid-cols-2 max-h-48 overflow-y-auto">{curriculum.topics.map(t => <Label key={t.id} className="flex items-start gap-2 py-1 leading-relaxed"><Checkbox checked={topics.includes(t.id)} onCheckedChange={checked => setTopics(old => checked ? [...old, t.id] : old.filter(id => id !== t.id))} /><span>{t.title}</span></Label>)}</div></fieldset> : null}
       <div className="space-y-2"><Label htmlFor="creation-source">Or use your own source text</Label><Textarea id="creation-source" rows={4} value={source} onChange={e => setSource(e.target.value)} placeholder="Paste lesson content or syllabus excerpts you may use" /></div>
@@ -81,7 +92,7 @@ export default function GeneratedDocument({ kind }: { kind: CreationKind }) {
       <Button onClick={generate} disabled={!ready || busy} className="gap-2">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}{busy ? 'Creating draft…' : 'Create draft'}</Button>
     </> : document && <>
       <div className="flex flex-wrap gap-2 print:hidden"><Button variant="ghost" onClick={() => setReview(false)}><ArrowLeft className="mr-2 h-4 w-4" />Settings</Button><Button onClick={save} disabled={saving || saved}><Save className="mr-2 h-4 w-4" />{saved ? 'Saved' : 'Save'}</Button><Button variant="outline" onClick={exportWord}><Download className="mr-2 h-4 w-4" />Word</Button><Button variant="outline" onClick={() => printWorkspaceElement(printRef.current)}><Printer className="mr-2 h-4 w-4" />Print / PDF</Button></div>
-      <p className="text-xs text-muted-foreground">Draft · {curriculum?.subject?.verification_status === 'syllabus_verified' ? 'Source syllabus verified; review generated content' : 'Curriculum alignment not verified'}</p>
+      <p className="text-xs text-muted-foreground">Draft · {sourceSnapshot.status === 'syllabus_verified' ? 'Source syllabus verified; review generated content' : 'Curriculum alignment not verified'}</p>
       {selectedTopics.length > 0 && <details className="print:hidden border-b border-border pb-3 text-sm"><summary className="cursor-pointer font-medium">Selected syllabus outcomes</summary><ul className="mt-3 space-y-2">{selectedTopics.map(topic => <li key={topic.id}><strong>{topic.title}</strong>{topic.objectives?.map(outcome => <p key={outcome} className="text-muted-foreground">{outcome}</p>)}</li>)}</ul></details>}
       <Tabs defaultValue="document"><TabsList className="print:hidden"><TabsTrigger value="document">Document</TabsTrigger><TabsTrigger value="edit">Edit</TabsTrigger>{document.markingKey && <TabsTrigger value="key">Marking key</TabsTrigger>}</TabsList>
         <TabsContent value="document" className="workspace-paper">{cover && kind === 'assessment' && <div className="space-y-4 border-b border-border py-8 mb-6 text-center"><h2 className="text-xl font-semibold">ECZ-style practice paper</h2><p>{curriculum?.subject?.name} · {gradeLabel(curriculum?.grade ?? '')} · {duration} minutes</p><p>Candidate name: ____________________</p><p>Candidate number: ____________________</p><p className="text-xs text-muted-foreground">Synapse practice material — not issued or endorsed by ECZ</p></div>}<h2 className="text-2xl font-semibold mb-4">{document.title}</h2><div className="prose prose-sm dark:prose-invert max-w-none break-words"><ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{document.body}</ReactMarkdown></div></TabsContent>

@@ -49,6 +49,7 @@ export const ClassManager: React.FC = () => {
   const [classes, setClasses] = useState<ClassRow[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -62,28 +63,32 @@ export const ClassManager: React.FC = () => {
   const csvRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
-    if (!user) return;
+    if (!user) {setLoading(false);return;}
     setLoading(true);
-    const { data } = await supabase
+    setLoadError(false);
+    try {
+    const { data, error } = await supabase
       .from('classes')
       .select('id, name, grade, subject, room, term, description, archived, join_code')
       .eq('teacher_id', user.id)
       .order('created_at', { ascending: false });
+    if (error) throw error;
     const rows = (data ?? []) as ClassRow[];
     setClasses(rows);
 
     if (rows.length) {
-      const { data: enr } = await supabase
+      const { data: enr, error: enrollmentError } = await supabase
         .from('class_enrollments')
         .select('class_id, status')
         .in('class_id', rows.map((r) => r.id));
+      if (enrollmentError) throw enrollmentError;
       const map: Record<string, number> = {};
       (enr ?? []).forEach((e) => {
         if (e.status === 'active') map[e.class_id] = (map[e.class_id] ?? 0) + 1;
       });
       setCounts(map);
-    }
-    setLoading(false);
+    } else setCounts({});
+    } catch {setLoadError(true);} finally {setLoading(false);}
   }, [user]);
 
   useEffect(() => { load(); }, [load]);
@@ -164,7 +169,7 @@ export const ClassManager: React.FC = () => {
       })),
     );
     if (error) return toast.error(error.message);
-    toast.success(`${rows.length} student${rows.length > 1 ? 's' : ''} invited`);
+    toast.success(`${rows.length} roster invitation${rows.length > 1 ? 's' : ''} saved — share the join code with learners`);
     openClass(active);
   };
 
@@ -269,7 +274,7 @@ export const ClassManager: React.FC = () => {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}
         </div>
-      ) : visible.length === 0 ? (
+      ) : loadError ? <div role="alert" className="py-10 text-center space-y-3"><p>Could not load classes.</p><Button variant="outline" onClick={load}>Retry</Button></div> : visible.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="p-12 text-center space-y-2">
             <GraduationCap className="w-10 h-10 mx-auto text-muted-foreground/60" />
@@ -280,10 +285,10 @@ export const ClassManager: React.FC = () => {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((cls) => (
-            <button
+            <Button variant="outline"
               key={cls.id}
               onClick={() => openClass(cls)}
-              className="text-left rounded-2xl border border-border/60 p-4 hover:border-primary/40 hover:bg-primary/5 transition-all"
+              className="h-auto flex-col items-stretch whitespace-normal text-left rounded-lg border border-border p-4 hover:border-primary/40 transition-all"
             >
               <div className="flex items-start justify-between gap-2">
                 <h3 className="font-semibold text-sm">{cls.name}</h3>
@@ -296,13 +301,13 @@ export const ClassManager: React.FC = () => {
                 <Users className="w-3.5 h-3.5" />
                 {counts[cls.id] ?? 0} student{(counts[cls.id] ?? 0) === 1 ? '' : 's'}
               </div>
-            </button>
+            </Button>
           ))}
         </div>
       )}
 
       <Sheet open={!!active} onOpenChange={(o) => !o && setActive(null)}>
-        <SheetContent side="right" className="w-full sm:max-w-lg overflow-y-auto">
+        <SheetContent side="right" className="creation-workspace w-full sm:max-w-lg overflow-y-auto">
           {active && (
             <>
               <SheetHeader className="text-left">
@@ -320,9 +325,10 @@ export const ClassManager: React.FC = () => {
                       <span className="text-2xl font-mono font-semibold tracking-widest">{active.join_code ?? '——————'}</span>
                       <Button
                         size="sm" variant="outline" className="rounded-xl gap-1.5 ml-auto"
-                        onClick={() => {
-                          navigator.clipboard.writeText(active.join_code ?? '');
-                          toast.success('Join code copied');
+                        disabled={!active.join_code}
+                        onClick={async () => {
+                          try {await navigator.clipboard.writeText(active.join_code ?? '');toast.success('Join code copied');}
+                          catch {toast.error('Could not copy; select and copy the displayed code');}
                         }}
                       >
                         <Copy className="w-3.5 h-3.5" /> Copy
@@ -402,7 +408,8 @@ export const ClassManager: React.FC = () => {
                         <Button
                           size="icon" variant="ghost" className="h-8 w-8 text-destructive"
                           onClick={async () => {
-                            await supabase.from('class_invites').delete().eq('id', i.id);
+                            const {error} = await supabase.from('class_invites').delete().eq('id', i.id);
+                            if (error) {toast.error(error.message);return;}
                             setInvites((p) => p.filter((x) => x.id !== i.id));
                           }}
                         >

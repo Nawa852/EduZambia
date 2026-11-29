@@ -12,6 +12,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { ClipboardCheck, Clock, User, Sparkles, Loader2, Send, Filter } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
+import { validMark } from '@/lib/teacherWorkspace';
 
 interface QueueItem {
   id: string;
@@ -42,6 +43,7 @@ export const TeacherGradingQueue: React.FC = () => {
   const { user } = useAuth();
   const [items, setItems] = useState<QueueItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [courseFilter, setCourseFilter] = useState('all');
   const [ageFilter, setAgeFilter] = useState('all');
   const [sort, setSort] = useState<'oldest' | 'newest'>('oldest');
@@ -54,31 +56,36 @@ export const TeacherGradingQueue: React.FC = () => {
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
-    if (!user) return;
+    if (!user) {setLoading(false);return;}
     setLoading(true);
+    setLoadError(false);
     try {
-      const { data: courses } = await supabase.from('courses').select('id, title').eq('created_by', user.id);
+      const { data: courses, error: courseError } = await supabase.from('courses').select('id, title').eq('created_by', user.id);
+      if (courseError) throw courseError;
       if (!courses?.length) { setItems([]); return; }
       const courseMap = Object.fromEntries(courses.map((c) => [c.id, c.title]));
 
-      const { data: assignments } = await supabase
+      const { data: assignments, error: assignmentError } = await supabase
         .from('assignments').select('id, title, course_id, max_score')
         .in('course_id', courses.map((c) => c.id));
+      if (assignmentError) throw assignmentError;
       if (!assignments?.length) { setItems([]); return; }
       const aMap = Object.fromEntries(assignments.map((a) => [a.id, a]));
 
-      const { data: subs } = await supabase
+      const { data: subs, error: submissionError } = await supabase
         .from('submissions')
         .select('id, assignment_id, user_id, submitted_at, content, file_url')
         .in('assignment_id', assignments.map((a) => a.id))
         .is('graded_at', null)
         .order('submitted_at', { ascending: true })
         .limit(200);
+      if (submissionError) throw submissionError;
       if (!subs?.length) { setItems([]); return; }
 
-      const { data: profiles } = await supabase
+      const { data: profiles, error: profileError } = await supabase
         .from('profiles').select('id, full_name')
         .in('id', [...new Set(subs.map((s) => s.user_id))]);
+      if (profileError) throw profileError;
       const pMap = Object.fromEntries((profiles ?? []).map((p) => [p.id, p.full_name || 'Student']));
 
       setItems(subs.map((s) => {
@@ -97,7 +104,7 @@ export const TeacherGradingQueue: React.FC = () => {
           maxScore: Number(a?.max_score ?? 100),
         };
       }));
-    } finally {
+    } catch {setLoadError(true);} finally {
       setLoading(false);
     }
   }, [user]);
@@ -168,6 +175,7 @@ export const TeacherGradingQueue: React.FC = () => {
     if (!active) return;
     const numeric = Number(score);
     if (!score || Number.isNaN(numeric)) return toast.error('Enter a score');
+    if (!validMark(score, active.maxScore)) return toast.error(`Use a score from 0 to ${active.maxScore}`);
     setSaving(true);
     const { error } = await supabase
       .from('submissions')
@@ -192,6 +200,7 @@ export const TeacherGradingQueue: React.FC = () => {
 
   return (
     <div className="space-y-5">
+      {loadError && <div role="alert" className="py-8 text-center space-y-3"><p>Could not load submissions.</p><Button variant="outline" onClick={load}>Retry</Button></div>}
       <div className="grid gap-3 sm:grid-cols-3">
         <Card className="rounded-2xl border-border/60">
           <CardContent className="p-4">

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Loader2, Download, Wand2, Printer, ListOrdered, Save } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,6 +20,8 @@ import { Label } from '@/components/ui/label';
 import { invokeLessonGenerator } from '@/lib/lessonGeneration';
 import { createNote } from '@/lib/notesWorkspace';
 import { groundSchemeWeek } from '@/lib/curriculumGrounding';
+import { scheduleTopics, manualTeacherSource, sourceText, type TeacherSource } from '@/lib/teacherWorkspace';
+import { printWorkspaceElement } from '@/lib/printWorkspace';
 
 interface Week {
   wk: number;
@@ -55,7 +57,7 @@ const COLS: { key: keyof Week; label: string; width: string }[] = [
 
 const empty = (): SchemeOfWork => ({
   subject: '', term: '1', year: String(new Date().getFullYear()),
-  tsNo: '', grade: '10', department: 'SOCIAL SCIENCE',
+  tsNo: '', grade: '', department: '',
   weeks: Array.from({ length: 13 }, (_, i) => ({
     wk: i + 1, topic: '', subTopic: '', specificOutcomes: '',
     content: '', skills: '', values: '', references: '',
@@ -120,6 +122,8 @@ const SchemeOfWorkPage: React.FC = () => {
   const [s, setS] = useState<SchemeOfWork>(empty());
   const [loading, setLoading] = useState(false);
   const [reviewing, setReviewing] = useState(false);
+  const [sourceSnapshot, setSourceSnapshot] = useState<TeacherSource>(manualTeacherSource);
+  const printRef = useRef<HTMLDivElement>(null);
 
   const setField = <K extends keyof SchemeOfWork>(k: K, v: SchemeOfWork[K]) => setS((p) => ({ ...p, [k]: v }));
   const setWeek = (i: number, field: keyof Week, v: string | number) =>
@@ -128,10 +132,11 @@ const SchemeOfWorkPage: React.FC = () => {
   const [syl, setSyl] = useState<CurriculumSelection | null>(null);
   const [startTopic, setStartTopic] = useState(0);
 
-  /** Fill Week 1 → continue in syllabus order. Week 7 is Revision, week 13 is a Test. */
+  /** Fill in syllabus order without inventing mandated revision or test weeks. */
   const fillFromSyllabus = () => {
     if (!syl?.subject || !syl.topics.length) { toast.error('Pick grade and subject first'); return; }
     const subject = syl.subject;
+    setSourceSnapshot({url:subject.syllabus_url,title:subject.source_title,status:subject.verification_status,framework:subject.framework});
     const selectedTopic = syl.topic;
     const first = selectedTopic ? Math.max(0, syl.topics.findIndex((t) => t.id === selectedTopic.id)) : startTopic;
     const queue = syl.topics.slice(first).flatMap((t) => {
@@ -146,7 +151,7 @@ const SchemeOfWorkPage: React.FC = () => {
       weeks: p.weeks.map((w, i) => {
         const wk = i + 1;
         const item = queue[qi++];
-        if (!item) return { ...w, wk };
+        if (!item) return { wk, topic:'', subTopic:'', specificOutcomes:'', content:'', skills:'', values:'', references:'' };
         return {
           ...w, wk,
           topic: `${item.t.code ?? ''} ${item.t.title}`.trim(),
@@ -165,18 +170,21 @@ const SchemeOfWorkPage: React.FC = () => {
     if (!syl?.subject || !syl.topics.length) { toast.error('Choose a curriculum subject with topics first'); return; }
     setLoading(true);
     try {
-      const sys = `Create a Zambian teacher's scheme of work. Return ONLY a JSON object {"weeks":[{"wk":1,"topic":"","subTopic":"","specificOutcomes":"","content":"","skills":"","values":"","references":""}]} with exactly 13 ordered weeks. Use only the supplied curriculum topics and outcomes in source order; never invent official codes or references. Preserve draft status when unverified. Do not invent mandated revision or exam weeks: these are school scheduling decisions, not syllabus facts. Expand teaching content, skills and values with realistic low-resource activities. Curriculum context: ${JSON.stringify(syl)}`;
+      const first = syl.topic ? Math.max(0, syl.topics.findIndex(topic => topic.id === syl.topic?.id)) : 0;
+      const assignedTopics = scheduleTopics(syl.topics.slice(first), 13);
+      const sys = `Create a Zambian teacher's scheme of work. Return ONLY a JSON object {"weeks":[{"wk":1,"topic":"","subTopic":"","specificOutcomes":"","content":"","skills":"","values":"","references":""}]} with exactly 13 ordered weeks. Each week MUST cover its preassigned topic; when a topic spans weeks, split the teaching activities, not the source outcomes. Week assignments: ${JSON.stringify(assignedTopics.map((topic,index) => ({week:index+1,topic})))}. Use only the supplied curriculum topics and outcomes; never invent official codes or references. Preserve draft status when unverified. Do not invent mandated revision or exam weeks: these are school scheduling decisions, not syllabus facts. Expand teaching content, skills and values with realistic low-resource activities. Curriculum context: ${JSON.stringify(syl)}`;
       const { data, error } = await invokeLessonGenerator(supabase, {
         subject: syl.subject.name, grade: gradeLabel(syl.grade), topic: `Term ${s.term} scheme of work`, duration: '13 weeks', systemOverride: sys, jsonOnly: true,
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       const sourceReference = [syl.subject.framework, syl.subject.source_title, syl.subject.syllabus_url, syl.subject.verification_status === 'syllabus_verified' ? 'Verified syllabus' : 'Draft — verify against CDC syllabus'].filter(Boolean).join('; ');
-      const arr = parseSchemeDraft(data?.lessonPlan ?? '').map((week,index) => syl.subject?.verification_status === 'syllabus_verified' ? groundSchemeWeek(week, syl.topics[index], sourceReference) : ({ ...week, references: sourceReference }));
+      const arr = parseSchemeDraft(data?.lessonPlan ?? '').map((week,index) => groundSchemeWeek(week, assignedTopics[index], sourceReference));
+      setSourceSnapshot({url:syl.subject.syllabus_url,title:syl.subject.source_title,status:syl.subject.verification_status,framework:syl.subject.framework});
       setS((p) => ({
         ...p,
         subject: syl.subject?.name ?? p.subject,
-        grade: gradeLabel(syl.grade),
+        grade: gradeLabel(syl.grade).replace(/^Grade /, ''),
         weeks: p.weeks.map((w, i) => ({ ...w, ...(arr[i] || {}), wk: i + 1 })),
       }));
       toast.success('Scheme generated');
@@ -199,7 +207,7 @@ const SchemeOfWorkPage: React.FC = () => {
   const saveToWorkspace = async () => {
     setLoading(true);
     try {
-      const content = `# ${s.subject || 'Scheme of work'} · Term ${s.term} · ${s.year}\n\nGrade: ${s.grade}\n\nSource: ${syl?.subject?.syllabus_url || 'Manually entered'}\nVerification: ${syl?.subject?.verification_status || 'Not verified'}\n\n${s.weeks.map(week => `## Week ${week.wk}: ${week.topic}\n${week.subTopic}\n\nOutcomes: ${week.specificOutcomes}\n\n${week.content}\n\nSkills: ${week.skills}\nValues: ${week.values}\nReferences: ${week.references}`).join('\n\n')}`;
+      const content = `# ${s.subject || 'Scheme of work'} · Term ${s.term} · ${s.year}\n\nGrade: ${s.grade}\n\n${sourceText(sourceSnapshot)}\n\n${s.weeks.map(week => `## Week ${week.wk}: ${week.topic}\n${week.subTopic}\n\nOutcomes: ${week.specificOutcomes}\n\n${week.content}\n\nSkills: ${week.skills}\nValues: ${week.values}\nReferences: ${week.references}`).join('\n\n')}`;
       await createNote({ title: `${s.subject || 'Scheme of work'} · Term ${s.term}`, content, tags: ['workspace-document', 'scheme'] });
       toast.success('Saved to your workspace');
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Could not save the scheme'); }
@@ -222,14 +230,15 @@ const SchemeOfWorkPage: React.FC = () => {
       {reviewing && <div className="print:hidden flex flex-wrap items-center gap-2">
         <span className="mr-auto text-sm font-medium">Draft · {s.subject || 'Scheme of work'} · 13 weeks</span>
           <Button variant="outline" disabled={loading} onClick={saveToWorkspace}><Save className="h-4 w-4" />Save</Button>
-          <Button variant="outline" onClick={() => window.print()} className="gap-2"><Printer className="h-4 w-4" />Print / PDF</Button>
+          <Button variant="outline" onClick={() => printWorkspaceElement(printRef.current)} className="gap-2"><Printer className="h-4 w-4" />Print / PDF</Button>
           <Button onClick={exportDocx} className="gap-2"><Download className="h-4 w-4" />Export .docx</Button>
       </div>}
 
-      <div className={`${reviewing ? '' : 'hidden print:block'} max-w-full overflow-x-auto print:overflow-visible`}>
+      <div ref={printRef} className={`${reviewing ? '' : 'hidden print:block'} max-w-full overflow-x-auto print:overflow-visible`}>
       <Card className="min-w-[960px] rounded-lg border-foreground/20">
         <CardContent className="p-6 font-serif text-sm bg-background print:p-0">
           <SchoolBrandHeader />
+          <p className="text-xs mb-3">{sourceSnapshot.title || sourceSnapshot.framework} · {sourceSnapshot.status}</p>
           {/* Header */}
           <div className="text-center font-bold text-base uppercase tracking-wide">MINISTRY OF EDUCATION</div>
           {!school && <div className="text-center text-sm text-muted-foreground print:hidden">School name not configured</div>}

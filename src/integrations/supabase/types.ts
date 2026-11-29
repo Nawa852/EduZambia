@@ -2365,7 +2365,7 @@ export type Database = {
           id?: string
           link_code?: string | null
           mode?: string
-          phone: string
+          phone?: string
           relationship: string
           status?: string
           student_id: string
@@ -5814,6 +5814,10 @@ export type Database = {
       get_school_command: { Args: { _school_id: string }; Returns: Json }
       get_school_overview: { Args: { _school: string }; Returns: Json }
       get_student_home_snapshot: { Args: never; Returns: Json }
+      get_teacher_guardian_recipients: {
+        Args: { _student_id: string }
+        Returns: string[]
+      }
       grade_assessment_attempt: {
         Args: {
           _answers: Json
@@ -5896,6 +5900,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      teacher_owns_class: { Args: { _class_id: string }; Returns: boolean }
     }
     Enums: {
       app_role:

@@ -14,8 +14,12 @@ export function workspaceRedirect(role: string, pathname: string): string | null
     '/teacher/gradebook': '/dashboard?create=results',
     '/gradebook': '/dashboard?create=results',
     '/student-notes': '/dashboard?create=notes',
+    '/teacher/classes': '/dashboard?create=classes',
+    '/teacher/class-manager': '/dashboard?create=classes',
+    '/teacher/students': '/dashboard?create=students',
+    '/teacher/grading-queue': '/dashboard?create=grading',
   };
   const target = aliases[pathname];
-  if (target && !(role === 'student' && /lesson-plan|scheme|results/.test(target))) return target;
+  if (target && !(role === 'student' && /lesson-plan|scheme|results|classes|students|grading/.test(target))) return target;
   return '/dashboard';
 }
