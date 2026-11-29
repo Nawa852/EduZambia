@@ -1,7 +1,6 @@
 import React from 'react';
 import { useProfile } from '@/hooks/useProfile';
-import { StudentDashboardV2 } from '@/components/Dashboard/v2/StudentDashboardV2';
-import { TeacherDashboardV2 } from '@/components/Dashboard/v2/TeacherDashboardV2';
+import WorkspaceHome from '@/components/Workspace/WorkspaceHome';
 import { SchoolAdminDashboardV2 } from '@/components/Dashboard/v2/SchoolAdminDashboardV2';
 import { GuardianDashboardV2 } from '@/components/Dashboard/v2/GuardianDashboardV2';
 import { DashboardSkeleton } from '@/components/Dashboard/DashboardSkeleton';
@@ -25,11 +24,11 @@ const Dashboard = () => {
 
   const renderDashboardView = () => {
     switch (userType) {
-      case 'teacher': return <TeacherDashboardV2 userName={userName} />;
+      case 'teacher': return <WorkspaceHome role="teacher" userName={userName} />;
       case 'guardian': return <GuardianDashboardV2 userName={userName} />;
       case 'institution':
       case 'school_admin': return <SchoolAdminDashboardV2 userName={userName} />;
-      default: return <StudentDashboardV2 userName={userName} />;
+      default: return <WorkspaceHome role="student" userName={userName} />;
     }
   };
 

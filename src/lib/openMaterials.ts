@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+export { canReadImportedMaterial } from './openMaterialPermissions';
 
 export interface OpenMaterial {
   id: string;
@@ -12,10 +13,6 @@ export interface OpenMaterial {
   attribution: string | null;
   download_url: string | null;
   import_status: string;
-}
-
-export function canReadImportedMaterial(item: Pick<OpenMaterial, 'import_status' | 'content' | 'license_url' | 'attribution'>) {
-  return item.import_status === 'imported' && !!item.content?.trim() && !!item.license_url && !!item.attribution?.trim();
 }
 
 export async function listOpenMaterials(): Promise<OpenMaterial[]> {

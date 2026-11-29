@@ -40,6 +40,11 @@ export const roleLabels: Record<string, string> = {
 };
 
 export function getNavigationByRole(role: string): NavGroup[] {
+  if (role === 'student' || role === 'teacher') return [{ label: 'Workspace', items: [
+    { title: 'Home', url: '/dashboard', icon: LayoutDashboard },
+    { title: 'Materials', url: '/study', icon: FolderOpen },
+    { title: 'My account', url: '/profile', icon: User },
+  ] }];
   switch (role) {
     case 'teacher': return teacherNavigation;
     case 'guardian':
@@ -237,6 +242,7 @@ export function getPrimaryNavigationByRole(role: string): NavItem[] {
 
 
 export function getCommandNavigationByRole(role: string): Array<NavItem & { group: string }> {
+  if (role === 'student' || role === 'teacher') return getNavigationByRole(role).flatMap(group => group.items.map(item => ({ ...item, group: group.label })));
   // All hub pages for the command palette
   const baseItems: Array<NavItem & { group: string }> = [
     { title: "Home", url: "/dashboard", icon: LayoutDashboard, group: "Navigate", shortTitle: "Home" },
