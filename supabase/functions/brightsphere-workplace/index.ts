@@ -1,3 +1,4 @@
+import { generateChatCompletion, type GeminiChatMessage } from "npm:@lovable.dev/ai-gateway@0.1.16";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
@@ -84,8 +85,6 @@ serve(async (req) => {
       imageUrl,
     } = await req.json();
 
-    const apiKey = Deno.env.get("LOVABLE_API_KEY");
-    if (!apiKey) throw new Error("LOVABLE_API_KEY not configured");
 
     const learnerBrief = `Learner model (use it, do not repeat it back):
 - Name: ${learner.name || "learner"}
@@ -98,9 +97,9 @@ serve(async (req) => {
 ${forceCapability ? `\nThe learner explicitly asked for the "${forceCapability}" capability. Use it.` : ""}`;
 
     // The last user turn may carry a file or a photo of a question.
-    const history = messages.slice(-14).map((m: any) => ({ role: m.role, content: m.content }));
+    const history: GeminiChatMessage[] = messages.slice(-14).filter((m: {role: string; content: unknown}) => ["user", "assistant"].includes(m.role) && typeof m.content === "string").map((m: {role: "user" | "assistant"; content: string}) => ({ role: m.role, content: m.content }));
     const last = history.pop();
-    const lastContent: any[] = [{ type: "text", text: last?.content ?? "" }];
+    const lastContent: Exclude<Extract<GeminiChatMessage, {role: "user"}>["content"], string> = [{ type: "text", text: typeof last?.content === "string" ? last.content : "" }];
     if (imageUrl) lastContent.push({ type: "image_url", image_url: { url: imageUrl } });
     if (file && mimeType) {
       lastContent.push({
@@ -109,40 +108,11 @@ ${forceCapability ? `\nThe learner explicitly asked for the "${forceCapability}"
       });
     }
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/gemini-3.7-flash",
-        messages: [
-          { role: "system", content: SYSTEM },
-          { role: "system", content: learnerBrief },
-          ...history,
-          { role: "user", content: lastContent },
-        ],
-        response_format: { type: "json_object" },
-      }),
+    const data = await generateChatCompletion({
+      model: "google/gemini-3.7-flash",
+      messages: [{ role: "system", content: SYSTEM }, { role: "system", content: learnerBrief }, ...history, { role: "user", content: lastContent }],
+      response_format: { type: "json_object" },
     });
-
-    if (res.status === 429) {
-      return new Response(JSON.stringify({ error: "Too many requests right now. Try again in a moment." }), {
-        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    if (res.status === 402) {
-      return new Response(JSON.stringify({ error: "AI credits are exhausted. Please top up the workspace." }), {
-        status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    if (!res.ok) {
-      const t = await res.text();
-      console.error("gateway error", res.status, t);
-      return new Response(JSON.stringify({ error: "AI service error" }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const data = await res.json();
     const raw = data.choices?.[0]?.message?.content ?? "{}";
     let out: any;
     try {

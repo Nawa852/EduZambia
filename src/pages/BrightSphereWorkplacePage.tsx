@@ -13,7 +13,10 @@ import {
   Sparkles, Send, Loader2, Mic, MicOff, Paperclip, Camera, Brain, Compass,
   Calculator, Target, ClipboardCheck, PenTool, NotebookPen, CalendarClock,
   ArrowRight, RotateCcw, Check, X,
+  History, Volume2,
 } from 'lucide-react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { createNote, listNotes, type WorkspaceNote } from '@/lib/notesWorkspace';
 
 /* ------------------------------------------------------------------ types */
 
@@ -166,7 +169,7 @@ const QuizBlock: React.FC<{ items: QuizItem[]; onResult: (summary: string) => vo
 
 /* -------------------------------------------------------------- main page */
 
-const BrightSphereWorkplacePage: React.FC = () => {
+const BrightSphereWorkplacePage = ({ compact = false }: { compact?: boolean }) => {
   const { user } = useAuth();
   const { profile } = useProfile() as any;
 
@@ -181,6 +184,12 @@ const BrightSphereWorkplacePage: React.FC = () => {
   const [strengths, setStrengths] = useState<string[]>([]);
   const [gaps, setGaps] = useState<string[]>([]);
   const [nextAction, setNextAction] = useState<Reply['nextAction'] | null>(null);
+  const [historyOpen,setHistoryOpen]=useState(false);
+  const [savedHistory,setSavedHistory]=useState<WorkspaceNote[]>([]);
+  const [historyLoading,setHistoryLoading]=useState(false);
+  const [historyError,setHistoryError]=useState(false);
+  const openHistory=async()=>{setHistoryOpen(true);setHistoryLoading(true);setHistoryError(false);try{setSavedHistory((await listNotes()).filter(n=>n.tags?.includes('solve-history')));}catch{setHistoryError(true);}finally{setHistoryLoading(false);}};
+  useEffect(()=>()=>{recRef.current?.stop();window.speechSynthesis?.cancel();},[]);
 
   const fileRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
@@ -230,6 +239,7 @@ const BrightSphereWorkplacePage: React.FC = () => {
 
   /* the one call -------------------------------------------------------- */
   const send = useCallback(async (raw?: string, capability?: Capability | null) => {
+    if(busy)return;
     const text = (raw ?? input).trim();
     if (!text && !attachment) { toast.error('Type, speak or attach something first'); return; }
     if (!user) { toast.error('Sign in to use the workplace'); return; }
@@ -270,25 +280,27 @@ const BrightSphereWorkplacePage: React.FC = () => {
       if (data?.error) throw new Error(data.error);
 
       const reply = data as Reply;
+      if(!reply.message?.trim())throw new Error('No answer was returned. Try again.');
       setTurns((t) => [...t, {
         id: crypto.randomUUID(), role: 'assistant',
         content: reply.message ?? '', reply,
       }]);
       if (reply.evidence?.understood?.length) {
-        setStrengths((s) => Array.from(new Set([...s, ...reply.evidence!.understood!])).slice(-8));
+        setStrengths((s) => Array.from(new Set([...s, ...(reply.evidence?.understood || [])])).slice(-8));
       }
       if (reply.evidence?.gaps?.length) {
-        setGaps((g) => Array.from(new Set([...g, ...reply.evidence!.gaps!])).slice(-8));
+        setGaps((g) => Array.from(new Set([...g, ...(reply.evidence?.gaps || [])])).slice(-8));
       }
       setNextAction(reply.nextAction ?? null);
       setForced(null);
+      try {await createNote({title:userTurn.content.slice(0,80),content:JSON.stringify({kind:'solve-history',turns:[...history,{id:crypto.randomUUID(),role:'assistant',content:reply.message,reply}]}),tags:['solve-history'],icon:'💡'});}catch{toast.error('Answer received, but history could not be saved. Use Save to notes to keep it.');}
     } catch (e: any) {
       toast.error(e.message || 'BrightSphere could not answer that');
       setTurns((t) => t.filter((x) => x.id !== userTurn.id));
     } finally {
       setBusy(false);
     }
-  }, [input, attachment, user, turns, profile, grade, subject, topic, strengths, gaps, forced]);
+  }, [input, attachment, user, turns, profile, grade, subject, topic, strengths, gaps, forced, busy]);
 
   const saveToNotes = async (turn: Turn) => {
     if (!user) return;
@@ -344,18 +356,18 @@ const BrightSphereWorkplacePage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      {header}
+      {compact ? <header className="pt-6 pb-4"><div className="flex justify-between items-center"><Button variant="outline" className="rounded-full gap-2" onClick={openHistory}><History className="h-4 w-4" />Solve history</Button>{turns.length>0&&<Button variant="ghost" onClick={()=>{setTurns([]);setNextAction(null);}}>New question</Button>}</div><h1 className="text-3xl font-semibold text-center mt-12">What are we solving?</h1><p className="text-center text-sm text-muted-foreground mt-3">A question, a photo, a fresh perspective.</p><div className="grid grid-cols-2 gap-2 mt-6"><input aria-label="Subject" value={subject} onChange={e=>setSubject(e.target.value)} placeholder="Subject" className="bg-background border border-input rounded-lg px-3 py-2 text-sm min-w-0" /><input aria-label="Topic" value={topic} onChange={e=>setTopic(e.target.value)} placeholder="Topic (optional)" className="bg-background border border-input rounded-lg px-3 py-2 text-sm min-w-0" /></div></header> : header}
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
+      <div className={cn('grid gap-5',!compact&&'lg:grid-cols-[1fr_300px]')}>
         {/* conversation */}
         <div className="space-y-4">
-          <Card className="rounded-2xl border-border/50 p-4">
+          <div className={cn('p-4',!compact&&'rounded-2xl border border-border/50',compact&&'rounded-lg bg-card border border-border')}>
             <div className="flex flex-wrap gap-1.5">
               {CAPABILITIES.map((c) => {
                 const Icon = c.icon;
                 const active = forced === c.id;
                 return (
-                  <button
+                  <Button variant="ghost"
                     key={c.id}
                     aria-pressed={active}
                     onClick={() => setForced(active ? null : c.id)}
@@ -365,7 +377,7 @@ const BrightSphereWorkplacePage: React.FC = () => {
                     )}
                   >
                     <Icon className="h-3.5 w-3.5" /> {c.label}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -374,9 +386,9 @@ const BrightSphereWorkplacePage: React.FC = () => {
               <div className="mt-3 flex items-center gap-2 rounded-xl bg-muted/60 px-3 py-2 text-xs">
                 <Paperclip className="h-3.5 w-3.5" />
                 <span className="truncate">{attachment.name}</span>
-                <button className="ml-auto" onClick={() => setAttachment(null)} aria-label="Remove attachment">
+                <Button variant="ghost" size="icon" className="ml-auto" onClick={() => setAttachment(null)} aria-label="Remove attachment">
                   <X className="h-3.5 w-3.5" />
-                </button>
+                </Button>
               </div>
             )}
 
@@ -387,6 +399,7 @@ const BrightSphereWorkplacePage: React.FC = () => {
                 if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); }
               }}
               rows={3}
+              aria-label="Question"
               placeholder="Ask anything, paste your work, or attach a past paper…"
               className="mt-3 resize-none rounded-2xl text-sm"
             />
@@ -420,17 +433,17 @@ const BrightSphereWorkplacePage: React.FC = () => {
               <div className="mt-4 space-y-1.5">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Try</div>
                 {STARTERS.map((s) => (
-                  <button
+                  <Button variant="ghost"
                     key={s}
                     onClick={() => send(s)}
-                    className="block w-full rounded-xl bg-muted/50 px-3 py-2 text-left text-sm transition hover:bg-muted"
+                    className="block h-auto whitespace-normal w-full rounded-lg bg-muted/50 px-3 py-2 text-left text-sm transition hover:bg-muted"
                   >
                     {s}
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
-          </Card>
+          </div>
 
           {turns.map((t) => {
             if (t.role === 'user') {
@@ -454,6 +467,7 @@ const BrightSphereWorkplacePage: React.FC = () => {
                   <Button size="sm" variant="ghost" className="ml-auto h-7 rounded-full text-xs" onClick={() => saveToNotes(t)}>
                     <NotebookPen className="mr-1 h-3.5 w-3.5" /> Save to notes
                   </Button>
+                  <Button size="icon" variant="ghost" aria-label="Read answer aloud" title="Read answer aloud" onClick={()=>{if(!window.speechSynthesis){toast.error('Audio is unavailable');return;}window.speechSynthesis.cancel();window.speechSynthesis.speak(new SpeechSynthesisUtterance(t.content));}}><Volume2 className="h-4 w-4" /></Button>
                 </div>
 
                 <div className="prose prose-sm mt-3 max-w-none dark:prose-invert">
@@ -463,25 +477,25 @@ const BrightSphereWorkplacePage: React.FC = () => {
                 {!!t.reply?.keyPoints?.length && (
                   <Section title="Key points">
                     <ul className="list-disc space-y-1 pl-5 text-sm">
-                      {t.reply!.keyPoints!.map((k, i) => <li key={i}>{k}</li>)}
+                      {t.reply?.keyPoints?.map((k, i) => <li key={i}>{k}</li>)}
                     </ul>
                   </Section>
                 )}
 
                 {!!t.reply?.flashcards?.length && (
-                  <Section title="Flashcards"><FlashcardDeck cards={t.reply!.flashcards!} /></Section>
+                  <Section title="Flashcards"><FlashcardDeck cards={t.reply?.flashcards || []} /></Section>
                 )}
 
                 {!!t.reply?.quiz?.length && (
                   <Section title="Check your understanding">
-                    <QuizBlock items={t.reply!.quiz!} onResult={(summary) => send(summary, 'assess')} />
+                    <QuizBlock items={t.reply?.quiz || []} onResult={(summary) => send(summary, 'assess')} />
                   </Section>
                 )}
 
                 {!!t.reply?.plan?.length && (
                   <Section title="Study plan">
                     <div className="space-y-2">
-                      {t.reply!.plan!.map((d) => (
+                      {t.reply?.plan?.map((d) => (
                         <div key={d.day} className="rounded-xl bg-muted/40 p-3 text-sm">
                           <div className="font-medium">Day {d.day} — {d.focus}</div>
                           <ul className="mt-1 list-disc pl-5 text-xs text-muted-foreground">
@@ -501,7 +515,7 @@ const BrightSphereWorkplacePage: React.FC = () => {
 
                 {t.reply?.nextAction && (
                   <button
-                    onClick={() => send(t.reply!.nextAction!.prompt, t.reply!.nextAction!.capability ?? null)}
+                    onClick={() => {const action=t.reply?.nextAction;if(action)void send(action.prompt, action.capability ?? null);}}
                     className="mt-3 flex w-full items-center gap-2 rounded-xl bg-primary/10 px-3 py-2.5 text-left text-sm font-medium text-primary transition hover:bg-primary/15"
                   >
                     <ArrowRight className="h-4 w-4" /> {t.reply.nextAction.label}
@@ -520,7 +534,7 @@ const BrightSphereWorkplacePage: React.FC = () => {
         </div>
 
         {/* learner model */}
-        <div className="space-y-4">
+        {!compact && <div className="space-y-4">
           <Card className="rounded-2xl border-border/50 p-4">
             <div className="text-sm font-semibold">Your learner model</div>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -565,8 +579,9 @@ const BrightSphereWorkplacePage: React.FC = () => {
               </p>
             )}
           </Card>
-        </div>
+        </div>}
       </div>
+      <Sheet open={historyOpen} onOpenChange={setHistoryOpen}><SheetContent side="left" className="creation-workspace flex flex-col"><SheetHeader><SheetTitle>Solve history</SheetTitle><SheetDescription>Your saved questions and answers</SheetDescription></SheetHeader><div className="overflow-y-auto flex-1">{historyLoading?<Loader2 className="animate-spin mx-auto mt-10" />:historyError?<div role="alert"><p>Could not load history.</p><Button onClick={openHistory}>Retry</Button></div>:!savedHistory.length?<div className="text-center py-16"><span className="text-5xl" aria-hidden="true">🎓</span><h3 className="text-xl font-semibold mt-6">No Solve History</h3></div>:savedHistory.map(n=><Button key={n.id} variant="ghost" className="h-auto py-4 w-full text-left justify-start whitespace-normal border-b border-border" onClick={()=>{try{const data=JSON.parse(n.content);if(!Array.isArray(data.turns))throw new Error();setTurns(data.turns);setHistoryOpen(false);}catch{toast.error('This history entry could not be opened');}}}>{n.title}</Button>)}</div></SheetContent></Sheet>
     </div>
   );
 };

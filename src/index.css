@@ -25,6 +25,12 @@
   .creation-workspace h1, .creation-workspace h2, .creation-workspace h3 {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   }
+  .creation-workspace .simulation-surface { background: hsl(var(--muted)); }
+  .creation-workspace .recall-unfamiliar { color: hsl(var(--destructive)); background: hsl(var(--destructive) / .12); }
+  .creation-workspace .recall-learning { color: hsl(var(--warning)); background: hsl(var(--warning) / .12); }
+  .creation-workspace .recall-familiar { color: hsl(var(--info)); background: hsl(var(--info) / .12); }
+  .creation-workspace .recall-mastered { color: hsl(var(--success)); background: hsl(var(--success) / .12); }
+  .creation-workspace { --info: 200 85% 55%; }
   :root {
     /* Dark — Apple system dark (iOS/macOS): true-black-ish base, elevated grays */
     --background: 0 0% 7%;            /* systemBackground dark #121212-ish */

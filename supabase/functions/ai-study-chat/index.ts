@@ -1,3 +1,4 @@
+import { generateChatCompletion, type GeminiChatMessage } from "npm:@lovable.dev/ai-gateway@0.1.16";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
@@ -43,9 +44,9 @@ serve(async (req) => {
   const authedUserId = authResult.id;
 
   try {
-    const { messages, model } = await req.json();
+    const { messages } = await req.json();
     
-    const systemMessage = {
+    const systemMessage: GeminiChatMessage = {
       role: "system",
       content: `You are BrightSphere AI, a friendly and knowledgeable study assistant for Zambian students. You help with:
 - Explaining concepts in simple terms
@@ -57,32 +58,12 @@ serve(async (req) => {
 Be encouraging, clear, and use examples relevant to Zambian students. Format responses with markdown for readability.`
     };
 
-    const apiKey = Deno.env.get("LOVABLE_API_KEY");
-    if (!apiKey) {
-      throw new Error("LOVABLE_API_KEY not configured");
-    }
-
-    const selectedModel = model || "google/gemini-2.5-flash";
-
-    const response = await fetch("https://api.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: selectedModel,
-        messages: [systemMessage, ...messages],
-        max_tokens: 2048,
-      }),
+    const history: GeminiChatMessage[] = messages.filter((m: {role: string; content: unknown}) => ["system", "user", "assistant"].includes(m.role) && typeof m.content === "string").map((m: {role: "system" | "user" | "assistant"; content: string}) => ({role:m.role,content:m.content}));
+    const data = await generateChatCompletion({
+      model: "google/gemini-3.8-flash",
+      messages: [systemMessage, ...history],
+      max_tokens: 2048,
     });
-
-    if (!response.ok) {
-      const error = await response.text();
-      throw new Error(`AI API error: ${response.status} - ${error}`);
-    }
-
-    const data = await response.json();
     const content = data.choices?.[0]?.message?.content || "I'm sorry, I couldn't generate a response. Please try again.";
 
     return new Response(JSON.stringify({ content }), {
