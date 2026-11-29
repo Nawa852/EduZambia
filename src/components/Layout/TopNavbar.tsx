@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Search, MessageCircle, User, Settings, LogOut, Bookmark } from 'lucide-react';
+import { Search, MessageCircle, User, Settings, LogOut, Bookmark, FolderOpen, Users } from 'lucide-react';
 import { NotificationBell } from '@/components/Notifications/NotificationBell';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { Button } from '@/components/ui/button';
@@ -51,7 +51,7 @@ export const TopNavbar = () => {
         </div>
 
         {/* Desktop: Search center */}
-        {focusedWorkspace ? <div className="hidden lg:flex flex-1 justify-center"><div className="flex gap-1 rounded-lg border border-border bg-secondary/60 p-1" role="navigation" aria-label="Workspace tabs">{getPrimaryNavigationByRole(role).map(item => <Button key={item.url} variant="ghost" aria-current={matchesNavItem(location.pathname,item) ? 'page' : undefined} onClick={() => navigate(item.url)} className={`h-8 px-5 gap-2 ${matchesNavItem(location.pathname,item) ? 'bg-accent text-foreground' : 'text-muted-foreground'}`}><item.icon className="h-4 w-4" />{item.title}</Button>)}</div></div> : <div className="hidden lg:flex flex-1 justify-center">
+        {focusedWorkspace ? <div className="hidden lg:flex flex-1 justify-center"><div className="flex gap-1 rounded-full border border-border bg-secondary/60 p-1" role="navigation" aria-label="Workspace tabs">{getPrimaryNavigationByRole(role).map(item => <Button key={item.url} variant="ghost" aria-current={matchesNavItem(location.pathname,item,location.search) ? 'page' : undefined} onClick={() => navigate(item.url)} className={`h-9 rounded-full px-5 gap-2 ${matchesNavItem(location.pathname,item,location.search) ? 'bg-accent text-foreground' : 'text-muted-foreground'}`}><span aria-hidden="true">{item.emoji}</span>{item.title}</Button>)}</div></div> : <div className="hidden lg:flex flex-1 justify-center">
           <Button variant="ghost"
             onClick={openCommandPalette}
             className="flex items-center gap-3 h-9 w-full max-w-md px-4 rounded-xl bg-secondary/60 border border-border/50 text-muted-foreground hover:bg-secondary transition-colors text-sm cursor-pointer group"
@@ -98,6 +98,11 @@ export const TopNavbar = () => {
                 <p className="text-[11px] text-muted-foreground mt-0.5">{roleLabel}</p>
               </div>
               <DropdownMenuSeparator className="bg-border/30" />
+              {focusedWorkspace && <>
+                <DropdownMenuItem onClick={() => navigate('/resources')} className="cursor-pointer gap-2.5 py-2.5 rounded-xl mx-1"><FolderOpen className="h-4 w-4" /> Resources</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/community')} className="cursor-pointer gap-2.5 py-2.5 rounded-xl mx-1"><Users className="h-4 w-4" /> Community</DropdownMenuItem>
+                <DropdownMenuSeparator />
+              </>}
               <DropdownMenuItem onClick={() => navigate('/profile')} className="cursor-pointer gap-2.5 py-2.5 rounded-xl mx-1">
                 <User className="h-4 w-4" /> Profile
               </DropdownMenuItem>

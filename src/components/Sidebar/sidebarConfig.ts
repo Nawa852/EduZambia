@@ -17,6 +17,7 @@ export interface NavItem {
   url: string;
   icon: LucideIcon;
   badge?: string;
+  emoji?: string;
   shortTitle?: string;
   matchPrefixes?: string[];
 }
@@ -41,7 +42,10 @@ export const roleLabels: Record<string, string> = {
 
 export function getNavigationByRole(role: string): NavGroup[] {
   if (role === 'student' || role === 'teacher') return [{ label: 'Workspace', items: [
-    { title: 'Home', url: '/dashboard', icon: LayoutDashboard },
+    { title: 'Study Sets', url: '/dashboard', icon: BookOpen, emoji: '📚' },
+    { title: 'Solve', url: '/dashboard?view=solve', icon: Brain, emoji: '💡' },
+    { title: 'Apps', url: '/dashboard?view=apps', icon: Microscope, emoji: '🧪' },
+  ] }, { label: 'More', items: [
     { title: 'Resources', url: '/resources', icon: FolderOpen },
     { title: 'Community', url: '/community', icon: Users },
   ] }];
@@ -225,17 +229,22 @@ const ministryNavigation: NavGroup[] = [
 ];
 
 // ─── Helpers ────────────────────────────────────────
-export function matchesNavItem(pathname: string, item: Pick<NavItem, "url" | "matchPrefixes">) {
+export function matchesNavItem(pathname: string, item: Pick<NavItem, "url" | "matchPrefixes">, search = '') {
+  if (item.url.startsWith('/dashboard')) {
+    const destination = new URL(item.url, 'https://workspace.local');
+    return pathname === destination.pathname && (new URLSearchParams(search).get('view') || 'study-sets') === (destination.searchParams.get('view') || 'study-sets');
+  }
   const candidates = [item.url, ...(item.matchPrefixes ?? [])];
   return candidates.some((c) => pathname === c || pathname.startsWith(`${c}/`));
 }
 
 const isStudentRole = (role: string) => role === 'student' || !role;
 
-/** Bottom-bar / primary destinations. Students get exactly the four core tabs. */
+/** Focused workspaces keep secondary destinations in the menu. */
 export function getPrimaryNavigationByRole(role: string): NavItem[] {
   const nav = getNavigationByRole(role);
   const main = nav[0]?.items ?? [];
+  if (role === 'student' || role === 'teacher') return main;
   if (isStudentRole(role)) return main;
   return main.length >= 4 ? main : nav.flatMap(g => g.items);
 }

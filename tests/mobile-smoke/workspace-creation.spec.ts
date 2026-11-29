@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { PAPER_TYPES, canCreateForRole, parseGeneratedDocument, practiceCover, sourceGrade } from '../../src/lib/workspaceCreation';
 import { workspaceRedirect } from '../../src/lib/workspaceNavigation';
+import { getNavigationByRole, getPrimaryNavigationByRole, matchesNavItem } from '../../src/components/Sidebar/sidebarConfig';
 import { parseMarks, analyzeMarks, reviewPhotoMarks } from '../../src/lib/resultsAnalysis';
 
 test('assessments offer fourteen distinct types including mock exams', () => {
@@ -12,7 +13,7 @@ test('early-childhood worksheets never receive the secondary-school default grad
   expect(sourceGrade('notes')).toBe('Not specified — do not invent a grade');
   expect(sourceGrade('assessment', 'Grade 9')).toBe('Grade 9');
 });
-test('student and teacher workspaces retain only Home Resources Community and account screens', () => {
+test('student and teacher workspaces retain canonical workspace and account screens', () => {
   for (const role of ['student', 'teacher']) {
     for (const path of ['/dashboard', '/resources', '/community', '/profile']) expect(workspaceRedirect(role, path)).toBeNull();
     for (const path of ['/ai', '/practice', '/teacher/classes', '/student/analytics']) expect(workspaceRedirect(role, path)).toBe('/dashboard');
@@ -20,6 +21,19 @@ test('student and teacher workspaces retain only Home Resources Community and ac
   expect(workspaceRedirect('guardian', '/family')).toBeNull();
   expect(workspaceRedirect('teacher', '/lesson-planner')).toBe('/dashboard?create=lesson-plan');
   expect(workspaceRedirect('student', '/lesson-planner')).toBe('/dashboard');
+});
+test('student and teacher primary navigation is Study Sets Solve Apps only', () => {
+  for (const role of ['student', 'teacher']) {
+    expect(getPrimaryNavigationByRole(role).map(item=>item.title)).toEqual(['Study Sets','Solve','Apps']);
+    expect(getNavigationByRole(role)[1].items.map(item=>item.title)).toEqual(['Resources','Community']);
+  }
+});
+test('workspace query selects exactly one primary tab and survives creation links', () => {
+  const items = getPrimaryNavigationByRole('student');
+  for (const [search, title] of [['?demo=1','Study Sets'],['?view=solve','Solve'],['?view=apps&create=notes','Apps']]) {
+    expect(items.filter(item=>matchesNavItem('/dashboard',item,search)).map(item=>item.title)).toEqual([title]);
+  }
+  expect(items.filter(item=>matchesNavItem('/resources',item))).toEqual([]);
 });
 test('selected assessment cover includes candidate fields and paper duration for export', () => {
   const cover = practiceCover('Mathematics', 'Grade 12', '90');
