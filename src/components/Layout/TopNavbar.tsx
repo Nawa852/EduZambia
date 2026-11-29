@@ -23,7 +23,8 @@ export const TopNavbar = () => {
   const { profile } = useProfile();
   const role = (profile?.role as string) || 'student';
   const roleLabel = roleLabels[role] || 'Student';
-  const showMessenger = isStudentNavVisible('/connect?tab=messenger') || role !== 'student';
+  const focusedWorkspace = ['student', 'teacher'].includes(role);
+  const showMessenger = !focusedWorkspace && (isStudentNavVisible('/connect?tab=messenger') || role !== 'student');
 
   const handleSignOut = async () => {
     await signOut();
@@ -76,7 +77,7 @@ export const TopNavbar = () => {
             </Button>
           )}
 
-          <NotificationBell />
+          {!focusedWorkspace && <NotificationBell />}
 
           {/* Profile */}
           <DropdownMenu>
@@ -99,9 +100,9 @@ export const TopNavbar = () => {
               <DropdownMenuItem onClick={() => navigate('/profile')} className="cursor-pointer gap-2.5 py-2.5 rounded-xl mx-1">
                 <User className="h-4 w-4" /> Profile
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate('/prepare?tab=bookmarks')} className="cursor-pointer gap-2.5 py-2.5 rounded-xl mx-1">
+              {!focusedWorkspace && <DropdownMenuItem onClick={() => navigate('/prepare?tab=bookmarks')} className="cursor-pointer gap-2.5 py-2.5 rounded-xl mx-1">
                 <Bookmark className="h-4 w-4" /> Bookmarks
-              </DropdownMenuItem>
+              </DropdownMenuItem>}
               <DropdownMenuItem onClick={() => navigate('/profile?tab=settings')} className="cursor-pointer gap-2.5 py-2.5 rounded-xl mx-1">
                 <Settings className="h-4 w-4" /> Settings
               </DropdownMenuItem>

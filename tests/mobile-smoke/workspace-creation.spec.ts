@@ -1,10 +1,25 @@
 import { test, expect } from '@playwright/test';
-import { PAPER_TYPES, canCreateForRole, parseGeneratedDocument } from '../../src/lib/workspaceCreation';
+import { PAPER_TYPES, canCreateForRole, parseGeneratedDocument, practiceCover } from '../../src/lib/workspaceCreation';
+import { workspaceRedirect } from '../../src/lib/workspaceNavigation';
 import { parseMarks, analyzeMarks } from '../../src/lib/resultsAnalysis';
 
 test('assessments offer fourteen distinct types including mock exams', () => {
   expect(new Set(PAPER_TYPES).size).toBe(14);
   expect(PAPER_TYPES).toContain('Mock exam');
+});
+test('student and teacher workspaces retain only Home Resources Community and account screens', () => {
+  for (const role of ['student', 'teacher']) {
+    for (const path of ['/dashboard', '/resources', '/community', '/profile']) expect(workspaceRedirect(role, path)).toBeNull();
+    for (const path of ['/ai', '/practice', '/teacher/classes', '/student/analytics']) expect(workspaceRedirect(role, path)).toBe('/dashboard');
+  }
+  expect(workspaceRedirect('guardian', '/family')).toBeNull();
+  expect(workspaceRedirect('teacher', '/lesson-planner')).toBe('/dashboard?create=lesson-plan');
+  expect(workspaceRedirect('student', '/lesson-planner')).toBe('/dashboard');
+});
+test('selected assessment cover includes candidate fields and paper duration for export', () => {
+  const cover = practiceCover('Mathematics', 'Grade 12', '90');
+  expect(cover).toContain('Mathematics · Grade 12 · 90 minutes');
+  expect(cover).toContain('Candidate number: ____________________');
 });
 test('teacher planning and results are not exposed as student creation tools', () => {
   expect(canCreateForRole('student','lesson-plan')).toBe(false);

@@ -21,7 +21,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { invokeLessonGenerator } from '@/lib/lessonGeneration';
 import { createNote } from '@/lib/notesWorkspace';
 import { gradeLabel } from '@/lib/curriculum';
-import { PAPER_TYPES, parseGeneratedDocument, type CreationKind } from '@/lib/workspaceCreation';
+import { PAPER_TYPES, parseGeneratedDocument, practiceCover, type CreationKind } from '@/lib/workspaceCreation';
 
 export default function GeneratedDocument({ kind }: { kind: CreationKind }) {
   const [curriculum, setCurriculum] = useState<CurriculumSelection | null>(null);
@@ -64,7 +64,8 @@ export default function GeneratedDocument({ kind }: { kind: CreationKind }) {
   };
   const exportWord = async () => {
     if (!document) return;
-    const lines = `${document.title}\n${document.body}\n\nMarking key\n${document.markingKey}`.split('\n');
+    const coverText = cover && kind === 'assessment' ? practiceCover(curriculum?.subject?.name || 'Assessment', gradeLabel(curriculum?.grade || ''), duration) + '\n\n' : '';
+    const lines = `${coverText}${document.title}\n${document.body}\n\nMarking key\n${document.markingKey}`.split('\n');
     saveAs(await Packer.toBlob(new Document({ sections: [{ children: lines.map(line => new Paragraph(line)) }] })), `${document.title}.docx`);
   };
   return <div className="space-y-5">
@@ -79,6 +80,7 @@ export default function GeneratedDocument({ kind }: { kind: CreationKind }) {
     </> : document && <>
       <div className="flex flex-wrap gap-2 print:hidden"><Button variant="ghost" onClick={() => setReview(false)}><ArrowLeft className="mr-2 h-4 w-4" />Settings</Button><Button onClick={save} disabled={saving || saved}><Save className="mr-2 h-4 w-4" />{saved ? 'Saved' : 'Save'}</Button><Button variant="outline" onClick={exportWord}><Download className="mr-2 h-4 w-4" />Word</Button><Button variant="outline" onClick={() => window.print()}><Printer className="mr-2 h-4 w-4" />Print / PDF</Button></div>
       <p className="text-xs text-muted-foreground">Draft · {curriculum?.subject?.verification_status === 'syllabus_verified' ? 'Source syllabus verified; review generated content' : 'Curriculum alignment not verified'}</p>
+      {selectedTopics.length > 0 && <details className="print:hidden border-b border-border pb-3 text-sm"><summary className="cursor-pointer font-medium">Selected syllabus outcomes</summary><ul className="mt-3 space-y-2">{selectedTopics.map(topic => <li key={topic.id}><strong>{topic.title}</strong>{topic.objectives?.map(outcome => <p key={outcome} className="text-muted-foreground">{outcome}</p>)}</li>)}</ul></details>}
       <Tabs defaultValue="document"><TabsList className="print:hidden"><TabsTrigger value="document">Document</TabsTrigger><TabsTrigger value="edit">Edit</TabsTrigger>{document.markingKey && <TabsTrigger value="key">Marking key</TabsTrigger>}</TabsList>
         <TabsContent value="document" className="workspace-paper">{cover && kind === 'assessment' && <div className="space-y-4 border-b border-border py-8 mb-6 text-center"><h2 className="text-xl font-semibold">ECZ-style practice paper</h2><p>{curriculum?.subject?.name} · {gradeLabel(curriculum?.grade ?? '')} · {duration} minutes</p><p>Candidate name: ____________________</p><p>Candidate number: ____________________</p><p className="text-xs text-muted-foreground">Synapse practice material — not issued or endorsed by ECZ</p></div>}<h2 className="text-2xl font-semibold mb-4">{document.title}</h2><div className="prose prose-sm dark:prose-invert max-w-none break-words"><ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{document.body}</ReactMarkdown></div></TabsContent>
         <TabsContent value="edit" className="space-y-3"><Input aria-label="Document title" value={document.title} onChange={e => {setDocument({...document,title:e.target.value});setSaved(false);}} /><Textarea aria-label="Document body" rows={18} value={document.body} onChange={e => {setDocument({...document,body:e.target.value});setSaved(false);}} />{document.markingKey && <Textarea aria-label="Edit marking key" rows={8} value={document.markingKey} onChange={e => {setDocument({...document,markingKey:e.target.value});setSaved(false);}} />}</TabsContent>

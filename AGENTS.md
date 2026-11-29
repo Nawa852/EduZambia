@@ -8,4 +8,5 @@
 - Teacher plans and schemes share a non-forced curriculum/setup → editable draft → export flow; preserve existing print formats and expose unverified source status.
 - Retired social and video records remain owner-scoped; group rosters require membership, and profile reads require ownership, an active teaching/family connection, or protected admin authorization to preserve student privacy.
 - Open educational imports use a separate source-URL-deduplicated catalogue with protected admin writes; full text requires recorded per-item licence and attribution, and reading levels never imply official curriculum verification.
-- Student and teacher home share WorkspaceHome with focused plus-menu creation sheets; generated notes/results persist through the existing owner-scoped notes helper, and retired dashboard menus do not delete stored records or weaken role guards.
+- Student and teacher home share WorkspaceHome and plus-menu creation sheets; WorkspaceRouteGate redirects retired standalone screens to the three canonical workspace destinations, while embedded creators and owner-scoped stored notes remain intact to prevent data loss.
+- Scope creation-workspace theme tokens to student/teacher layouts and creation dialogs so reference-inspired styling does not change other stakeholder interfaces.

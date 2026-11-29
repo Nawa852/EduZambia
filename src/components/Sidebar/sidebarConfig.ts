@@ -42,8 +42,8 @@ export const roleLabels: Record<string, string> = {
 export function getNavigationByRole(role: string): NavGroup[] {
   if (role === 'student' || role === 'teacher') return [{ label: 'Workspace', items: [
     { title: 'Home', url: '/dashboard', icon: LayoutDashboard },
-    { title: 'Materials', url: '/study', icon: FolderOpen },
-    { title: 'My account', url: '/profile', icon: User },
+    { title: 'Resources', url: '/resources', icon: FolderOpen },
+    { title: 'Community', url: '/community', icon: Users },
   ] }];
   switch (role) {
     case 'teacher': return teacherNavigation;

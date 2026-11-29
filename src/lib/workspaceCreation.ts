@@ -19,3 +19,7 @@ export function parseGeneratedDocument(text: string) {
 export function canCreateForRole(role: string, kind: string) {
   return !['lesson-plan', 'scheme', 'forecast', 'record', 'results'].includes(kind) || ['teacher', 'institution', 'school_admin'].includes(role);
 }
+
+export function practiceCover(subject: string, grade: string, duration: string): string {
+  return `ECZ-style practice paper\n${subject} · ${grade} · ${duration} minutes\nCandidate name: ____________________\nCandidate number: ____________________\nSynapse practice material — not issued or endorsed by ECZ`;
+}

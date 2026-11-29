@@ -16,3 +16,6 @@
 - [x] Provide fourteen Synapse assessment choices, practice sections/keys/covers and editable document exports; results support reviewed CSV/XLSX/photo input, percentages, school-defined pass threshold, tied ranking, sex/subject breakdown and printable reports. Official grade bands are not invented; picture worksheets use pictographs, not bespoke illustrations.
 - [ ] Full Studley/Nzelu parity and deletion of every legacy deep-link page — private databases/templates unavailable; legacy core tools remain behind creation sheets and old deep links until their replacements are complete. No exact clone or full capability parity claimed.
 - [x] Replace legacy role/goal/name onboarding and dated sign-in presentation with concise Studley/Nzelu-inspired welcome screens; signed-in role selection, optional name, profile saving and family destination verified; phone layouts have no horizontal overflow.
+- [ ] Focus student/teacher navigation and deep links on Home, Resources, Community; restyle their shared shell and plus menu without changing other roles.
+- [ ] Repair creation cover exports and verify current generation/save, curriculum review, results imports and report cards.
+- [ ] Inspect signed-in reference screens using the supplied login without exposing credentials; exact private database copying and full unpublished curriculum remain unavailable.

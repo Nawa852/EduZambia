@@ -50,6 +50,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const role = (profile?.role as string) || 'student';
+  const focusedWorkspace = ['student', 'teacher'].includes(role);
   const [activeSchedule, setActiveSchedule] = useState<ReturnType<typeof getActiveNow>>(undefined);
   const [dismissed, setDismissed] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -85,7 +86,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
         Skip to content
       </a>
 
-      <div className="min-h-dvh flex w-full max-w-full bg-background overflow-visible">
+      <div className={`${focusedWorkspace ? 'creation-workspace' : ''} min-h-dvh flex w-full max-w-full bg-background overflow-visible`}>
         {/* Sidebar: desktop only */}
         <div className="hidden lg:block">
           <RoleBasedSidebar />
@@ -95,7 +96,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
           <TopNavbar />
 
           {/* Study schedule banner */}
-          {activeSchedule && !dismissed && (
+          {!focusedWorkspace && activeSchedule && !dismissed && (
             <div className="bg-primary/5 border-b border-primary/20 px-4 py-2 flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm">
                 <Calendar className="w-4 h-4 text-primary" />
@@ -148,7 +149,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
             <PageContainer>
               <ComingSoonGate>
                 {children}
-                <TeacherQuickActionsBar />
+                {!focusedWorkspace && <TeacherQuickActionsBar />}
               </ComingSoonGate>
             </PageContainer>
 
@@ -156,8 +157,8 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
 
 
           <MobileBottomNav />
-          <QuickNoteButton />
-          <FocusMiniWidget />
+          {!focusedWorkspace && <QuickNoteButton />}
+          {!focusedWorkspace && <FocusMiniWidget />}
           <ScrollToTop />
           <OfflineBanner />
 

@@ -17,6 +17,7 @@ import { SchoolBrandHeader } from '@/components/School/SchoolBrandHeader';
 import { parseLessonDraft } from '@/lib/teacherDrafts';
 import { DocumentFlow } from '@/components/Teacher/DocumentFlow';
 import { invokeLessonGenerator } from '@/lib/lessonGeneration';
+import { createNote } from '@/lib/notesWorkspace';
 
 interface Activity {
   phase: string;
@@ -344,6 +345,7 @@ Always produce exactly 4 specific outcomes and exactly 5 activity phases in the 
       const { data: v, error: vErr } = await db.from('lesson_plan_versions').insert({ plan_id: id, teacher_id: user.id, content: plan }).select('id, content, created_at').single();
       if (vErr) throw vErr;
       setVersions((p) => [v, ...p]);
+      await createNote({ title: plan.topic || 'Lesson plan', content: `# ${plan.topic || 'Lesson plan'}\n\n${plan.subject} · ${plan.className}\n\nOutcomes:\n${plan.specificOutcomes.join('\n')}\n\n${plan.rationale}\n\n${plan.activities.map(activity => `## ${activity.phase}\n${activity.durationLabel}\nTeacher: ${activity.teacherActivity}\nLearners: ${activity.pupilsActivity}`).join('\n\n')}\n\nConclusion: ${plan.conclusion}\nEvaluation: ${plan.evaluation}\n\nSource: ${curriculum?.subject?.syllabus_url || 'Manually entered'}\nVerification: ${curriculum?.subject?.verification_status || 'Not verified'}`, tags: ['workspace-document', 'lesson-plan'] });
       toast.success('Version saved');
     } catch (e: any) { toast.error(e.message || 'Could not save'); }
     setSavingVersion(false);

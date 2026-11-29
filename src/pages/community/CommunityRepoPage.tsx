@@ -124,14 +124,14 @@ const ContributionCard: React.FC<{ item: Contribution; onVote: (c: Contribution)
   return (
     <Card className="hover:shadow-md transition">
       <CardContent className="p-4 flex gap-3">
-        <button
+        <Button variant="outline"
           onClick={() => onVote(item)}
           className={`flex flex-col items-center justify-center rounded-lg border px-2 py-1 h-fit transition ${item.voted_by_me ? 'border-primary text-primary bg-primary/10' : 'hover:bg-muted'}`}
           aria-label="Upvote"
         >
           <ArrowBigUp className={`h-4 w-4 ${item.voted_by_me ? 'fill-current' : ''}`} />
           <span className="text-xs font-semibold">{item.vote_count ?? 0}</span>
-        </button>
+        </Button>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <Badge variant="secondary" className="text-[10px]">{item.kind}</Badge>
@@ -161,6 +161,7 @@ const ContributionCard: React.FC<{ item: Contribution; onVote: (c: Contribution)
 const CommunityRepoPage: React.FC = () => {
   const [items, setItems] = useState<Contribution[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [search, setSearch] = useState('');
   const [kind, setKind] = useState('all');
   const [subject, setSubject] = useState('all');
@@ -168,9 +169,11 @@ const CommunityRepoPage: React.FC = () => {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setError(false);
     try {
       setItems(await listContributions({ search, kind, subject, sort }));
     } catch (e: any) {
+      setError(true);
       toast.error(e.message ?? 'Could not load contributions');
     } finally {
       setLoading(false);
@@ -188,8 +191,7 @@ const CommunityRepoPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h2 className="text-lg font-semibold flex items-center gap-2"><Lightbulb className="h-5 w-5 text-primary" /> Community repo</h2>
-          <p className="text-sm text-muted-foreground">Shared resources and study tips from learners, teachers and schools.</p>
+          <h1 className="text-3xl font-semibold">Community</h1>
         </div>
         <ContributeDialog onDone={load} />
       </div>
@@ -224,7 +226,7 @@ const CommunityRepoPage: React.FC = () => {
 
       {loading ? (
         <div className="py-16 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
-      ) : items.length === 0 ? (
+      ) : error ? <div role="alert" className="py-12 text-center space-y-3"><p>Could not load community posts.</p><Button variant="outline" onClick={load}>Retry</Button></div> : items.length === 0 ? (
         <EmptyState title="Nothing shared yet" description="Be the first to post a study tip or upload notes for everyone." icon={Lightbulb} />
       ) : (
         <div className="grid gap-3 md:grid-cols-2">

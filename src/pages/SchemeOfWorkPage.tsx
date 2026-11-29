@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Loader2, Download, Wand2, Printer, ListOrdered } from 'lucide-react';
+import { Loader2, Download, Wand2, Printer, ListOrdered, Save } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,6 +18,7 @@ import { useSchool } from '@/hooks/useSchool';
 import { DocumentFlow } from '@/components/Teacher/DocumentFlow';
 import { Label } from '@/components/ui/label';
 import { invokeLessonGenerator } from '@/lib/lessonGeneration';
+import { createNote } from '@/lib/notesWorkspace';
 
 interface Week {
   wk: number;
@@ -196,6 +197,16 @@ const SchemeOfWorkPage: React.FC = () => {
     } catch { toast.error('Export failed'); }
   };
 
+  const saveToWorkspace = async () => {
+    setLoading(true);
+    try {
+      const content = `# ${s.subject || 'Scheme of work'} · Term ${s.term} · ${s.year}\n\nGrade: ${s.grade}\n\nSource: ${syl?.subject?.syllabus_url || 'Manually entered'}\nVerification: ${syl?.subject?.verification_status || 'Not verified'}\n\n${s.weeks.map(week => `## Week ${week.wk}: ${week.topic}\n${week.subTopic}\n\nOutcomes: ${week.specificOutcomes}\n\n${week.content}\n\nSkills: ${week.skills}\nValues: ${week.values}\nReferences: ${week.references}`).join('\n\n')}`;
+      await createNote({ title: `${s.subject || 'Scheme of work'} · Term ${s.term}`, content, tags: ['workspace-document', 'scheme'] });
+      toast.success('Saved to your workspace');
+    } catch (error) { toast.error(error instanceof Error ? error.message : 'Could not save the scheme'); }
+    finally { setLoading(false); }
+  };
+
   return (
     <div className="space-y-4">
       <div className={`print:hidden space-y-4 ${reviewing ? 'hidden' : ''}`}>
@@ -211,6 +222,7 @@ const SchemeOfWorkPage: React.FC = () => {
       <DocumentFlow reviewing={reviewing} loading={loading} ready={!!syl?.subject && !!syl.topics.length} onGenerate={aiFill} onReview={() => setReviewing(true)} onSetup={() => setReviewing(false)} />
       {reviewing && <div className="print:hidden flex flex-wrap items-center gap-2">
         <span className="mr-auto text-sm font-medium">Draft · {s.subject || 'Scheme of work'} · 13 weeks</span>
+          <Button variant="outline" disabled={loading} onClick={saveToWorkspace}><Save className="h-4 w-4" />Save</Button>
           <Button variant="outline" onClick={() => window.print()} className="gap-2"><Printer className="h-4 w-4" />Print / PDF</Button>
           <Button onClick={exportDocx} className="gap-2"><Download className="h-4 w-4" />Export .docx</Button>
       </div>}

@@ -10,6 +10,7 @@ import { ThemeProvider } from '@/contexts/ThemeContext';
 import ProtectedRoute from '@/components/Auth/ProtectedRoute';
 import PostLoginGate from '@/components/Auth/PostLoginGate';
 import StudentFeatureGate from '@/components/Auth/StudentFeatureGate';
+import WorkspaceRouteGate from '@/components/Auth/WorkspaceRouteGate';
 import { MainLayout } from '@/components/Layout/MainLayout';
 import { LogoLoader } from '@/components/UI/LogoLoader';
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -65,6 +66,8 @@ const TeacherProfilePage = React.lazy(() => import('@/pages/teacher/TeacherProfi
 const TeacherGradingQueuePage = React.lazy(() => import('@/pages/teacher/TeacherGradingQueuePage'));
 const TeacherClassManagerPage = React.lazy(() => import('@/pages/teacher/TeacherClassManagerPage'));
 const SharedLibraryPage = React.lazy(() => import('@/pages/SharedLibraryPage'));
+const WorkspaceResourcesPage = React.lazy(() => import('@/pages/WorkspaceResourcesPage'));
+const CommunityRepoPage = React.lazy(() => import('@/pages/community/CommunityRepoPage'));
 const FamilyHub = React.lazy(() => import('@/pages/hubs/FamilyHub'));
 const MinistryHub = React.lazy(() => import('@/pages/hubs/MinistryHub'));
 const AdminHub = React.lazy(() => import('@/pages/hubs/AdminHub'));
@@ -123,7 +126,7 @@ const queryClient = new QueryClient({
 });
 
 const PG = ({ children }: { children: React.ReactNode }) => (
-  <ProtectedRoute><PostLoginGate><MainLayout><StudentFeatureGate>{children}</StudentFeatureGate></MainLayout></PostLoginGate></ProtectedRoute>
+  <ProtectedRoute><PostLoginGate><WorkspaceRouteGate><MainLayout><StudentFeatureGate>{children}</StudentFeatureGate></MainLayout></WorkspaceRouteGate></PostLoginGate></ProtectedRoute>
 );
 
 const SuspenseWrap = ({ children }: { children: React.ReactNode }) => (
@@ -263,7 +266,7 @@ function App() {
 
               {/* Tools & Resources — redirect overlapping tool routes to unified hub */}
               <Route path="/all-tools" element={<Navigate to="/tools" replace />} />
-              <Route path="/resources" element={<Navigate to="/repository" replace />} />
+              <Route path="/resources" element={<PG><WorkspaceResourcesPage /></PG>} />
               <Route path="/tools-hub" element={<Navigate to="/tools" replace />} />
               <Route path="/study-tools" element={<Navigate to="/tools" replace />} />
               <Route path="/ai-tools" element={<Navigate to="/tools" replace />} />
@@ -330,7 +333,7 @@ function App() {
               {/* Connect */}
               <Route path="/messenger" element={<Navigate to="/connect?tab=messenger" replace />} />
               <Route path="/study-groups" element={<Navigate to="/connect?tab=groups" replace />} />
-              <Route path="/community" element={<Navigate to="/connect?tab=community" replace />} />
+              <Route path="/community" element={<PG><CommunityRepoPage /></PG>} />
               <Route path="/mentorship-hub" element={<Navigate to="/connect?tab=mentorship" replace />} />
               <Route path="/mentorship" element={<Navigate to="/connect?tab=mentorship" replace />} />
               <Route path="/social-feed" element={<Navigate to="/connect?tab=community" replace />} />
