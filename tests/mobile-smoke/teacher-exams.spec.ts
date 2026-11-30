@@ -17,7 +17,8 @@ test('topic tests and mocks preserve the supplied Nzelu paper structure and exac
     const prompt = assessmentTemplateInstructions(setup, type, '20', '100');
     expect(prompt).toContain('NALIONWA DAY SECONDARY');
     expect(prompt).toContain("Candidate's Name, Examination Number, Class and Date");
-    expect(prompt).toContain("FOR EXAMINER'S USE ONLY table with Section and Mark columns");
+    expect(prompt).toContain("FOR EXAMINER'S USE ONLY table with exactly Section | Marks | Score columns");
+    expect(prompt).toContain('model answer followed by a concise Marking pointer');
     expect(prompt).toContain('Create exactly 20 numbered questions worth exactly 100 marks');
     expect(prompt).toContain('separate markingKey must follow the same question numbering');
     expect(prompt).toContain('Put no answers in the learner paper');
