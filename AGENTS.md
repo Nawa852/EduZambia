@@ -18,3 +18,5 @@
 - Study-kit, study-chat and workplace inference use the server-only AI Gateway SDK with authenticated end-user guards; this replaces broken legacy API transport without exposing inference credentials to clients.
 - Teacher classroom tools remain embedded in the shared workspace; term files reuse owner-scoped document notes, source snapshots travel with saved plans, and schemes preassign syllabus topics before inference to prevent false provenance or disconnected term workflows.
 - Class-enrollment policies use a caller-scoped ownership helper to break cross-table recursion; teacher guardian recipients are resolved through a teaching-connection-checked function rather than exposing guardian-link contact records.
+- Teacher documents preserve editable draft metadata in versioned hidden note envelopes; exports explicitly select paper, key or both and render Word tables as cells to keep learner copies answer-free.
+- Teacher timetables reuse owner-scoped notes, validate non-overlapping periods, and pass explicit schedule text into forecasts so no parallel store or invented lesson times are needed.

@@ -21,7 +21,7 @@ export function parseGeneratedDocument(text: string) {
 }
 
 export function canCreateForRole(role: string, kind: string) {
-  return !['lesson-plan', 'scheme', 'forecast', 'record', 'results', 'term-file', 'classes', 'students', 'grading'].includes(kind) || ['teacher', 'institution', 'school_admin'].includes(role);
+  return !['lesson-plan', 'scheme', 'forecast', 'record', 'results', 'term-file', 'classes', 'students', 'grading', 'timetable'].includes(kind) || ['teacher', 'institution', 'school_admin'].includes(role);
 }
 
 export function practiceCover(subject: string, grade: string, duration: string): string {

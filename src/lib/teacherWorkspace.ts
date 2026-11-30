@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import type { WorkspaceNote } from './notesWorkspace';
 
 export const teacherDocumentKinds = ['lesson-plan', 'scheme', 'forecast', 'record', 'assessment', 'notes', 'activities', 'pictures'] as const;
@@ -9,11 +8,10 @@ export function documentKind(note: WorkspaceNote) {
   return teacherDocumentKinds.find(kind => note.tags.includes(kind)) ?? 'notes';
 }
 export function termFileContent(title: string, notes: WorkspaceNote[]) {
-  return `# ${title}\n\n${notes.map(note => `# ${note.title || 'Untitled'}\n\n${note.content}`).join('\n\n---\n\n')}`;
+  return `# ${title}\n\n${notes.map(note => `# ${note.title || 'Untitled'}\n\n${note.content.replace(/<!--teacher-draft:([^]*?)-->/g, '')}`).join('\n\n---\n\n')}`;
 }
 
-const sourceSchema = z.object({ url: z.string().nullable(), title: z.string().nullable(), status: z.string(), framework: z.string() });
-export type TeacherSource = z.infer<typeof sourceSchema>;
+export interface TeacherSource {url:string | null;title:string | null;status:string;framework:string}
 export const manualTeacherSource: TeacherSource = { url: null, title: null, status: 'Not verified', framework: 'Manually entered' };
 export function sourceText(source: TeacherSource) {
   return `Source: ${source.title || source.framework}\n${source.url || 'User-provided content'}\nVerification: ${source.status}`;

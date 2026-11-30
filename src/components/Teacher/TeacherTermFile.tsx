@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FileText, Download, Printer, Save, Loader2, ArrowRight } from 'lucide-react';
-import { Document, Packer, Paragraph } from 'docx';
-import { saveAs } from 'file-saver';
+import { exportTeacherWord } from '@/lib/teacherWordExport';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { toast } from 'sonner';
@@ -30,7 +29,7 @@ export default function TeacherTermFile({ onContinue }: { onContinue: (kind: str
   const content = termFileContent(title, selected);
   const exportWord = async () => {
     setBusy(true);
-    try { saveAs(await Packer.toBlob(new Document({ sections: [{ children: content.split('\n').map(line => new Paragraph(line)) }] })), `${title}.docx`); }
+    try { await exportTeacherWord(title,content); }
     catch { toast.error('Could not export your term file'); }
     finally { setBusy(false); }
   };
