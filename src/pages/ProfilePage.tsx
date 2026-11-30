@@ -18,6 +18,7 @@ import { useAuth } from '@/components/Auth/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
+import TeacherSetupWizard from '@/components/Teacher/TeacherSetupWizard';
 
 const ProfilePage = () => {
   const { profile, updateProfile } = useProfile();
@@ -25,11 +26,16 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const [activeSection, setActiveSection] = useState('about');
+  const [teacherSetupOpen, setTeacherSetupOpen] = useState(false);
   const [formData, setFormData] = useState({
     full_name: profile?.full_name || '',
     grade_level: profile?.grade_level || '',
     bio: profile?.bio || '',
   });
+
+  useEffect(() => {
+    if (profile?.role === 'teacher' && !profile.teacher_setup_complete) setTeacherSetupOpen(true);
+  }, [profile?.id, profile?.role, profile?.teacher_setup_complete]);
 
   // Real stats
   const [realStats, setRealStats] = useState({ courses: 0, completedLessons: 0, quizzes: 0, goals: 0 });
@@ -129,6 +135,7 @@ const ProfilePage = () => {
       </div>
 
       <div className="container mx-auto p-4 md:p-6 max-w-5xl relative z-10">
+        {profile?.role === 'teacher' && <TeacherSetupWizard open={teacherSetupOpen} onOpenChange={setTeacherSetupOpen} />}
         {/* Profile Header Card */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
           <Card className="glass-card border border-border/30 shadow-xl mb-6 overflow-hidden">
@@ -174,7 +181,8 @@ const ProfilePage = () => {
                     <div className="flex items-center gap-3">
                       {/* Profile completion ring */}
                       <ProgressRing progress={profileCompletion} size={56} strokeWidth={4} label="Profile" />
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
+                        {profile?.role === 'teacher' && <Button variant="outline" onClick={() => setTeacherSetupOpen(true)}>Teacher setup</Button>}
                         <Button variant="outline" onClick={() => setIsEditing(!isEditing)} className="border-border/30 hover:border-primary/40 gap-2">
                           <Edit3 className="h-4 w-4" />
                           {isEditing ? 'Cancel' : 'Edit'}

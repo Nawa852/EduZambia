@@ -17,6 +17,8 @@ import { downloadAsFile } from '@/lib/resourceRepository';
 import { createNote, updateNote } from '@/lib/notesWorkspace';
 import { parseStudyPack, serializeStudySet, type SavedStudySet } from '@/lib/studySets';
 import StudySetViewer from '@/components/Workspace/StudySetViewer';
+import { CurriculumPicker, type CurriculumSelection } from '@/components/Curriculum/CurriculumPicker';
+import { curriculumSourceText, studyCurriculumContext } from '@/lib/curriculumGrounding';
 
 const fileToBase64 = (file: File): Promise<string> =>
   new Promise((res, rej) => {
@@ -28,6 +30,8 @@ const fileToBase64 = (file: File): Promise<string> =>
 
 const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '' }: { initialSet?: SavedStudySet; noteId?: string; onSaved?: ()=>void; initialSource?: string } = {}) => {
   const [topic, setTopic] = useState('');
+  const [curriculum, setCurriculum] = useState<CurriculumSelection | null>(null);
+  const [showCurriculum, setShowCurriculum] = useState(false);
   const [text, setText] = useState(initialSource);
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
@@ -53,7 +57,8 @@ const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '' }: { in
     }
     setLoading(true);
     try {
-      const payload: any = { topic: topic.trim(), text: text.trim() };
+      const context = studyCurriculumContext(curriculum);
+      const payload: any = { topic: topic.trim(), text: text.trim(), curriculum: context };
       if (file) {
         payload.file = await fileToBase64(file);
         payload.filename = file.name;
@@ -63,7 +68,8 @@ const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '' }: { in
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       const checked = parseStudyPack(data);
-      const next: SavedStudySet = {version:1,kind:'study-set',pack:checked,source:text.trim() || (file ? `Source file: ${file.name}` : topic.trim()),recall:{}};
+      const source = [curriculumSourceText(context), text.trim(), file ? `Source file: ${file.name}` : ''].filter(Boolean).join('\n\n') || topic.trim();
+      const next: SavedStudySet = {version:1,kind:'study-set',pack:checked,source,recall:{}};
       setStudySet(next);setSavedId(undefined);
       toast.success('Your study pack is ready.');
     } catch (e: any) {
@@ -100,6 +106,8 @@ const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '' }: { in
             file={file} setFile={setFile}
             loading={loading} onGenerate={generate}
             fileRef={fileRef}
+            curriculum={curriculum} showCurriculum={showCurriculum} setShowCurriculum={setShowCurriculum}
+            onCurriculumChange={(selection: CurriculumSelection) => { setCurriculum(selection); if (selection.topic) setTopic(`${selection.subject?.name || ''} — ${selection.topic.title}`); }}
             onOpenLibrary={() => setPickerOpen(true)}
           />
         ) : (
@@ -118,9 +126,14 @@ const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '' }: { in
   );
 };
 
-const UploadPanel = ({ topic, setTopic, text, setText, file, setFile, loading, onGenerate, fileRef, onOpenLibrary }: any) => (
+const UploadPanel = ({ topic, setTopic, text, setText, file, setFile, loading, onGenerate, fileRef, onOpenLibrary, curriculum, showCurriculum, setShowCurriculum, onCurriculumChange }: any) => (
   <div className="space-y-4">
     <Card className="p-5 sm:p-6 rounded-[22px] border-border/50 shadow-sm space-y-5">
+      <Button type="button" variant="outline" className="w-full rounded-xl h-11" onClick={() => setShowCurriculum(!showCurriculum)}>
+        <GraduationCap className="mr-2 h-4 w-4" />{showCurriculum ? 'Hide syllabus topics' : 'Choose a verified syllabus topic'}
+      </Button>
+      {showCurriculum && <CurriculumPicker depth="topic" onChange={onCurriculumChange} />}
+      {curriculum?.topic && <p className="text-xs text-muted-foreground">Notes, flashcards and quiz questions will stay within {curriculum.topic.code || ''} {curriculum.topic.title}.</p>}
       <div className="space-y-1.5">
         <label className="text-[13px] font-medium text-muted-foreground">What are you studying?</label>
         <Input value={topic} onChange={e => setTopic(e.target.value)} placeholder="e.g. Grade 12 Chemistry — Organic reactions" className="rounded-xl h-11" />

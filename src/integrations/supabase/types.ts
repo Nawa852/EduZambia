@@ -3757,11 +3757,14 @@ export type Database = {
           relationship_to_child: string | null
           role: Database["public"]["Enums"]["app_role"]
           school: string | null
+          school_emis_number: string | null
           study_goals: string | null
           subjects: string[] | null
           subjects_taught: string[] | null
           teacher_qualification: string | null
+          teacher_setup_complete: boolean
           theme_preference: string | null
+          ts_number: string | null
           updated_at: string
           year_of_study: string | null
           years_experience: number | null
@@ -3797,11 +3800,14 @@ export type Database = {
           relationship_to_child?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           school?: string | null
+          school_emis_number?: string | null
           study_goals?: string | null
           subjects?: string[] | null
           subjects_taught?: string[] | null
           teacher_qualification?: string | null
+          teacher_setup_complete?: boolean
           theme_preference?: string | null
+          ts_number?: string | null
           updated_at?: string
           year_of_study?: string | null
           years_experience?: number | null
@@ -3837,11 +3843,14 @@ export type Database = {
           relationship_to_child?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           school?: string | null
+          school_emis_number?: string | null
           study_goals?: string | null
           subjects?: string[] | null
           subjects_taught?: string[] | null
           teacher_qualification?: string | null
+          teacher_setup_complete?: boolean
           theme_preference?: string | null
+          ts_number?: string | null
           updated_at?: string
           year_of_study?: string | null
           years_experience?: number | null
@@ -5749,11 +5758,14 @@ export type Database = {
           relationship_to_child: string | null
           role: Database["public"]["Enums"]["app_role"]
           school: string | null
+          school_emis_number: string | null
           study_goals: string | null
           subjects: string[] | null
           subjects_taught: string[] | null
           teacher_qualification: string | null
+          teacher_setup_complete: boolean
           theme_preference: string | null
+          ts_number: string | null
           updated_at: string
           year_of_study: string | null
           years_experience: number | null

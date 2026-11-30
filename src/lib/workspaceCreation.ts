@@ -20,6 +20,16 @@ export function parseGeneratedDocument(text: string) {
   return { title: data.title, body: data.body, markingKey: data.markingKey ?? '' };
 }
 
+export function validateAssessmentSettings(questions: string, duration: string, totalMarks: string): string | null {
+  const count = Number(questions);
+  const minutes = Number(duration);
+  const marks = Number(totalMarks);
+  if (!Number.isInteger(count) || count < 1 || count > 60) return 'Use a whole question count from 1 to 60.';
+  if (!Number.isFinite(minutes) || minutes < 1) return 'Use a positive duration.';
+  if (!Number.isInteger(marks) || marks < count || marks > 500) return 'Total marks must be a whole number between the question count and 500.';
+  return null;
+}
+
 export function canCreateForRole(role: string, kind: string) {
   return !['lesson-plan', 'scheme', 'forecast', 'record', 'results', 'term-file', 'classes', 'students', 'grading', 'timetable', 'content-map', 'analysis-grid', 'work-plan', 'sba', 'syllabus'].includes(kind) || ['teacher', 'institution', 'school_admin'].includes(role);
 }

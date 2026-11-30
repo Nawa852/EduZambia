@@ -40,11 +40,11 @@ export const CurriculumPicker: React.FC<Props> = ({ onChange, depth = 'competenc
   useEffect(() => {
     let current = true;
     setLoading(true);setError(false);
-    listSubjects().then(rows => {if(current)setSubjects(rows);}).catch(() => {if(current)setError(true);}).finally(() => {if(current)setLoading(false);});
+    listSubjects({verifiedOnly:true}).then(rows => {if(current)setSubjects(rows);}).catch(() => {if(current)setError(true);}).finally(() => {if(current)setLoading(false);});
     return () => {current=false;};
   }, [retry]);
 
-  const filteredSubjects=subjects.filter(subject=>!framework || subject.framework.toUpperCase().includes(framework));
+  const filteredSubjects=subjects.filter(subject=>!framework || subject.framework.toUpperCase().includes(framework==='OBC'?'ECZ_2013':'CBC_2023'));
   const grades = useMemo(() => Array.from(new Set(filteredSubjects.map((s) => s.grade))), [subjects,framework]);
   const gradeSubjects = filteredSubjects.filter((s) => s.grade === grade).sort((a,b) => Number(b.verification_status === 'syllabus_verified') - Number(a.verification_status === 'syllabus_verified'));
   const subject = subjects.find((s) => s.id === subjectId) ?? null;
@@ -75,6 +75,7 @@ export const CurriculumPicker: React.FC<Props> = ({ onChange, depth = 'competenc
     <div className={`flex flex-wrap gap-3 max-w-full ${className ?? ''}`}>
       {loading && <span role="status" className="w-full flex gap-2 items-center text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading curricula…</span>}
       {error && <div role="alert" className="w-full flex flex-wrap gap-2 items-center text-sm"><span>Could not load curriculum data.</span><Button variant="outline" size="sm" onClick={() => {setSubjectId('');setRetry(value => value+1);}}>Retry</Button></div>}
+      {!loading && !error && !filteredSubjects.length && <p className="w-full text-sm text-muted-foreground">No source-checked syllabus is available for this framework yet. Use your own verified syllabus excerpt below.</p>}
       <Select value={grade} onValueChange={(v) => { setGrade(v); setSubjectId(''); }}>
         <SelectTrigger aria-label="Grade or form" className="h-11 w-full sm:w-40 max-w-full rounded-lg"><SelectValue placeholder="Grade or form" /></SelectTrigger>
         <SelectContent>{grades.map((g) => <SelectItem key={g} value={g}>{gradeLabel(g)}</SelectItem>)}</SelectContent>

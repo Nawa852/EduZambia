@@ -2,7 +2,7 @@ import { test,expect } from '@playwright/test';
 import { teacherTemplateInstructions,teacherToolDefinitions,type TeacherSetup } from '../../src/lib/teacherTemplates';
 import { canCreateForRole } from '../../src/lib/workspaceCreation';
 import { saveTeacherDraft,restoreTeacherDraft } from '../../src/lib/teacherDocumentDraft';
-const setup:TeacherSetup={school:'Example School',teacher:'Teacher',subject:'Computer Science',grade:'Form 3',duration:'40',date:'',reading:'Standard',detail:'Full plan',environment:'Natural',exercise:true,homework:true,references:'Teacher supplied textbook page 12',term:'1',year:'2026',classes:'3A'};
+const setup:TeacherSetup={school:'Example School',teacher:'Teacher',tsNo:'TS12345',department:'Computer Science',subject:'Computer Science',grade:'Form 3',duration:'40',date:'',reading:'Standard',detail:'Full plan',environment:'Natural',exercise:true,homework:true,references:'Teacher supplied textbook page 12',term:'1',year:'2026',classes:'3A'};
 test('sample lesson output requests the four progression columns and supplied duration',()=>{
   const prompt=teacherTemplateInstructions('lesson-plan',setup);
   expect(prompt).toContain("STAGES | TEACHER'S ACTIVITIES | LEARNERS' ACTIVITIES | ASSESSMENT CRITERIA");

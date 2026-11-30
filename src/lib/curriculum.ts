@@ -6,8 +6,10 @@ export interface CurriculumCompetence { id: string; topic_id: string; code: stri
 
 const db = supabase as any;
 
-export async function listSubjects(): Promise<CurriculumSubject[]> {
-  const { data, error } = await db.from('curriculum_subjects').select('id, grade, code, name, framework, verification_status, syllabus_url, source_title').order('grade').order('sort_order');
+export async function listSubjects(options: { verifiedOnly?: boolean } = {}): Promise<CurriculumSubject[]> {
+  let query = db.from('curriculum_subjects').select('id, grade, code, name, framework, verification_status, syllabus_url, source_title').order('grade').order('sort_order');
+  if (options.verifiedOnly) query = query.eq('verification_status', 'syllabus_verified');
+  const { data, error } = await query;
   if (error) throw error;
   return data ?? [];
 }

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Loader2, Download, Wand2, Printer, ListOrdered, Save } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,7 @@ import { createNote } from '@/lib/notesWorkspace';
 import { groundSchemeWeek } from '@/lib/curriculumGrounding';
 import { scheduleTopics, manualTeacherSource, sourceText, type TeacherSource } from '@/lib/teacherWorkspace';
 import { printWorkspaceElement } from '@/lib/printWorkspace';
+import { useProfile } from '@/hooks/useProfile';
 
 interface Week {
   wk: number;
@@ -121,6 +122,7 @@ function buildDocx(s: SchemeOfWork, schoolName: string): Document {
 
 const SchemeOfWorkPage: React.FC = () => {
   const { school } = useSchool();
+  const { profile } = useProfile();
   const [s, setS] = useState<SchemeOfWork>(empty());
   const [loading, setLoading] = useState(false);
   const [reviewing, setReviewing] = useState(false);
@@ -137,6 +139,15 @@ const SchemeOfWorkPage: React.FC = () => {
   const [framework,setFramework]=useState<'CBC'|'OBC'|''>('');
   const [classes,setClasses]=useState('');
   const [outline,setOutline]=useState(false);
+
+  useEffect(() => {
+    if (!profile) return;
+    setS(previous => ({
+      ...previous,
+      tsNo: previous.tsNo || profile.ts_number || '',
+      weeks: previous.weeks,
+    }));
+  }, [profile?.ts_number]);
 
   /** Fill in syllabus order without inventing mandated revision or test weeks. */
   const fillFromSyllabus = () => {
@@ -203,7 +214,7 @@ const SchemeOfWorkPage: React.FC = () => {
 
   const exportDocx = async () => {
     try {
-      const doc = buildDocx(s, school?.name ?? 'School name not configured');
+      const doc = buildDocx(s, school?.name ?? profile?.school ?? 'School name not configured');
       const blob = await Packer.toBlob(doc);
       saveAs(blob, `SchemeOfWork_${s.subject || 'Subject'}_Grade${s.grade}_Term${s.term}.docx`);
       toast.success('Downloaded .docx');
@@ -247,6 +258,7 @@ const SchemeOfWorkPage: React.FC = () => {
       <Card className="min-w-[960px] rounded-lg border-foreground/20">
         <CardContent className="p-6 font-serif text-sm bg-background print:p-0">
           <SchoolBrandHeader />
+          {!school && profile?.school && <div className="border-b-4 border-primary pb-2 mb-3"><p className="text-lg font-bold uppercase">{profile.school}</p>{profile.school_emis_number && <p className="text-xs">EMIS {profile.school_emis_number}</p>}</div>}
           <p className="text-xs mb-3">{sourceSnapshot.title || sourceSnapshot.framework} · {sourceSnapshot.status}</p>
           {/* Header */}
           <div className="text-center font-bold text-base uppercase tracking-wide">MINISTRY OF EDUCATION</div>

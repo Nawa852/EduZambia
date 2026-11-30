@@ -39,6 +39,9 @@ export interface Profile {
   grades_taught?: string[] | null;
   years_experience?: number | null;
   teacher_qualification?: string | null;
+  ts_number?: string | null;
+  school_emis_number?: string | null;
+  teacher_setup_complete?: boolean;
   // Parent
   relationship_to_child?: string | null;
   num_children?: number | null;
@@ -207,6 +210,7 @@ export const useProfile = () => {
         'subjects','exam_target','exam_year','study_goals','date_of_birth','guardian_contact',
         'career_interest','learning_style','preferred_language',
         'subjects_taught','grades_taught','years_experience','teacher_qualification',
+        'ts_number','school_emis_number','teacher_setup_complete',
         'relationship_to_child','num_children','device_setup_complete',
       ] as const;
       for (const k of passthrough) {

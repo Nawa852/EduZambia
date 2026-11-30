@@ -25,6 +25,14 @@ export function parseMarks(text: string): MarkRow[] {
   if (!rows.length) throw new Error('No marks found.');
   return rows;
 }
+export function learnerReport(rows: MarkRow[], name: string, passMark: number) {
+  const subjects = rows.filter(row => row.name === name).map(row => ({ ...row, percent: row.mark / row.maximum * 100, passed: row.mark / row.maximum * 100 >= passMark }));
+  const mark = subjects.reduce((sum, row) => sum + row.mark, 0);
+  const maximum = subjects.reduce((sum, row) => sum + row.maximum, 0);
+  const percent = maximum ? mark / maximum * 100 : 0;
+  return { name, subjects, mark, maximum, percent, passed: subjects.length > 0 && percent >= passMark };
+}
+
 export function analyzeMarks(rows: MarkRow[], passMark: number) {
   const sorted = rows.map(row => ({ ...row, percent: row.mark / row.maximum * 100 })).sort((a, b) => b.percent - a.percent);
   const ranked = sorted.map((r, i) => ({ ...r, rank: sorted.findIndex(x => x.percent === r.percent) + 1, passed: r.percent >= passMark }));
