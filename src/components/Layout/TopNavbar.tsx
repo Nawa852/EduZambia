@@ -78,7 +78,7 @@ export const TopNavbar = () => {
             </Button>
           )}
 
-          {!focusedWorkspace && <NotificationBell />}
+          {(!focusedWorkspace || role==='teacher') && <NotificationBell />}
 
           {/* Profile */}
           <DropdownMenu>

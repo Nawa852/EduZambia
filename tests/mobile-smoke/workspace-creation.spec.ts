@@ -25,11 +25,10 @@ test('student and teacher workspaces retain canonical workspace and account scre
   expect(workspaceRedirect('student', '/teacher/classes')).toBe('/dashboard');
   expect(workspaceRedirect('teacher', '/teacher/students')).toBe('/dashboard?create=students');
 });
-test('student and teacher primary navigation is Study Sets Solve Apps only', () => {
-  for (const role of ['student', 'teacher']) {
-    expect(getPrimaryNavigationByRole(role).map(item=>item.title)).toEqual(['Study Sets','Solve','Apps']);
-    expect(getNavigationByRole(role)[1].items.slice(0,2).map(item=>item.title)).toEqual(['Resources','Community']);
-  }
+test('student navigation stays Studley while teachers use the supplied Nzelu tabs', () => {
+  expect(getPrimaryNavigationByRole('student').map(item=>item.title)).toEqual(['Study Sets','Solve','Apps']);
+  expect(getPrimaryNavigationByRole('teacher').map(item=>item.title)).toEqual(['Home','Documents','Create','Chatroom','Profile']);
+  expect(getNavigationByRole('student')[1].items.slice(0,2).map(item=>item.title)).toEqual(['Resources','Community']);
 });
 test('workspace query selects exactly one primary tab and survives creation links', () => {
   const items = getPrimaryNavigationByRole('student');

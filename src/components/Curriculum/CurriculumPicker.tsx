@@ -21,10 +21,11 @@ interface Props {
   /** Stop at topic level (e.g. schemes of work). */
   depth?: 'topic' | 'competence';
   className?: string;
+  framework?: 'CBC' | 'OBC' | '';
 }
 
 /** Cascading curriculum selection with explicit verification status. */
-export const CurriculumPicker: React.FC<Props> = ({ onChange, depth = 'competence', className }) => {
+export const CurriculumPicker: React.FC<Props> = ({ onChange, depth = 'competence', className, framework = '' }) => {
   const [subjects, setSubjects] = useState<CurriculumSubject[]>([]);
   const [grade, setGrade] = useState('');
   const [subjectId, setSubjectId] = useState('');
@@ -43,8 +44,9 @@ export const CurriculumPicker: React.FC<Props> = ({ onChange, depth = 'competenc
     return () => {current=false;};
   }, [retry]);
 
-  const grades = useMemo(() => Array.from(new Set(subjects.map((s) => s.grade))), [subjects]);
-  const gradeSubjects = subjects.filter((s) => s.grade === grade).sort((a,b) => Number(b.verification_status === 'syllabus_verified') - Number(a.verification_status === 'syllabus_verified'));
+  const filteredSubjects=subjects.filter(subject=>!framework || subject.framework.toUpperCase().includes(framework));
+  const grades = useMemo(() => Array.from(new Set(filteredSubjects.map((s) => s.grade))), [subjects,framework]);
+  const gradeSubjects = filteredSubjects.filter((s) => s.grade === grade).sort((a,b) => Number(b.verification_status === 'syllabus_verified') - Number(a.verification_status === 'syllabus_verified'));
   const subject = subjects.find((s) => s.id === subjectId) ?? null;
   const topic = topics.find((t) => t.id === topicId) ?? null;
   const competence = competences.find((c) => c.id === competenceId) ?? null;
@@ -70,24 +72,24 @@ export const CurriculumPicker: React.FC<Props> = ({ onChange, depth = 'competenc
   const topicComps = competences.filter((c) => c.topic_id === topicId);
 
   return (
-    <div className={`flex flex-wrap gap-2 max-w-full ${className ?? ''}`}>
+    <div className={`flex flex-wrap gap-3 max-w-full ${className ?? ''}`}>
       {loading && <span role="status" className="w-full flex gap-2 items-center text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading curricula…</span>}
       {error && <div role="alert" className="w-full flex flex-wrap gap-2 items-center text-sm"><span>Could not load curriculum data.</span><Button variant="outline" size="sm" onClick={() => {setSubjectId('');setRetry(value => value+1);}}>Retry</Button></div>}
       <Select value={grade} onValueChange={(v) => { setGrade(v); setSubjectId(''); }}>
-        <SelectTrigger aria-label="Grade or form" className="h-10 w-32 max-w-full rounded-lg"><SelectValue placeholder="Grade" /></SelectTrigger>
+        <SelectTrigger aria-label="Grade or form" className="h-11 w-full sm:w-40 max-w-full rounded-lg"><SelectValue placeholder="Grade or form" /></SelectTrigger>
         <SelectContent>{grades.map((g) => <SelectItem key={g} value={g}>{gradeLabel(g)}</SelectItem>)}</SelectContent>
       </Select>
       <Select value={subjectId} onValueChange={setSubjectId} disabled={!grade}>
-        <SelectTrigger aria-label="Subject" className="h-10 w-44 max-w-full rounded-lg"><SelectValue placeholder="Subject" /></SelectTrigger>
+        <SelectTrigger aria-label="Subject" className="h-11 w-full sm:w-52 max-w-full rounded-lg"><SelectValue placeholder="Subject" /></SelectTrigger>
         <SelectContent>{gradeSubjects.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
       </Select>
       <Select value={topicId} onValueChange={(v) => { setTopicId(v); setCompetenceId(''); }} disabled={!topics.length}>
-          <SelectTrigger aria-label="Topic" className="h-10 w-52 max-w-full rounded-lg"><SelectValue placeholder={subjectId && !topics.length ? 'No topics yet' : 'Topic'} /></SelectTrigger>
+          <SelectTrigger aria-label="Topic" className="h-11 w-full max-w-full rounded-lg"><SelectValue placeholder={subjectId && !topics.length ? 'No topics yet' : 'Topic'} /></SelectTrigger>
           <SelectContent>{topics.map((t) => <SelectItem key={t.id} value={t.id}>{t.code ? `${t.code} ` : ''}{t.title}</SelectItem>)}</SelectContent>
         </Select>
       {depth === 'competence' && topicComps.length > 0 && (
         <Select value={competenceId} onValueChange={setCompetenceId} disabled={!topicComps.length}>
-          <SelectTrigger aria-label="Specific competence" className="h-10 w-64 max-w-full rounded-lg"><SelectValue placeholder="Specific competence" /></SelectTrigger>
+          <SelectTrigger aria-label="Specific competence" className="h-11 w-full max-w-full rounded-lg"><SelectValue placeholder="Specific competence" /></SelectTrigger>
           <SelectContent>{topicComps.map((c) => <SelectItem key={c.id} value={c.id}>{c.code} · {c.title}</SelectItem>)}</SelectContent>
         </Select>
       )}

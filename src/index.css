@@ -31,6 +31,25 @@
   .creation-workspace .recall-familiar { color: hsl(var(--info)); background: hsl(var(--info) / .12); }
   .creation-workspace .recall-mastered { color: hsl(var(--success)); background: hsl(var(--success) / .12); }
   .creation-workspace { --info: 200 85% 55%; }
+  .teacher-workspace {
+    --primary: 78 62% 46%; --primary-foreground: 153 24% 12%; --ring: 78 62% 46%;
+    --accent: 78 48% 91%; --accent-foreground: 153 24% 12%;
+  }
+  .light .teacher-workspace {
+    --background: 55 18% 96%; --foreground: 153 24% 12%; --card: 0 0% 100%;
+    --card-foreground: 153 24% 12%; --border: 45 12% 85%; --input: 45 12% 85%;
+    --muted: 55 12% 91%; --muted-foreground: 150 6% 38%; --nav: 0 0% 100%;
+    --secondary: 78 40% 90%; --secondary-foreground: 153 24% 12%;
+    --popover: 0 0% 100%; --popover-foreground: 153 24% 12%;
+  }
+  .teacher-tool-tile { background: hsl(var(--card)); border-radius: 8px; box-shadow: 0 2px 4px hsl(var(--foreground) / .06); }
+  .teacher-tool-art { display: block; position: relative; width: 80px; height: 62px; flex-shrink: 0; color: hsl(var(--primary)); }
+  .teacher-tool-art > svg:first-child { width: 80px; height: 62px; }
+  .teacher-tool-art > svg:last-child { width: 36px; height: 36px; }
+  .teacher-workspace [role="dialog"] { background: hsl(var(--background)); }
+  .teacher-output { padding: 24px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); }
+  .teacher-output table { width: 100%; border-collapse: collapse; }
+  .teacher-output th, .teacher-output td { border: 1px solid hsl(var(--border)); padding: 8px; vertical-align: top; }
   :root {
     /* Dark — Apple system dark (iOS/macOS): true-black-ish base, elevated grays */
     --background: 0 0% 7%;            /* systemBackground dark #121212-ish */

@@ -1,6 +1,6 @@
 import type { WorkspaceNote } from './notesWorkspace';
 
-export const teacherDocumentKinds = ['lesson-plan', 'scheme', 'forecast', 'record', 'assessment', 'notes', 'activities', 'pictures'] as const;
+export const teacherDocumentKinds = ['lesson-plan', 'scheme', 'forecast', 'record', 'assessment', 'notes', 'activities', 'pictures', 'content-map', 'analysis-grid', 'work-plan'] as const;
 export function teacherDocuments(notes: WorkspaceNote[]) {
   return notes.filter(note => note.tags.includes('workspace-document') && note.tags.some(tag => teacherDocumentKinds.includes(tag as typeof teacherDocumentKinds[number])));
 }

@@ -1,0 +1,13 @@
+import { useState } from 'react';
+import { Search,FileText,BookOpen,ClipboardCheck,CalendarDays,BarChart3,Clock,Map,Grid3X3,Target,NotebookPen } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { teacherToolDefinitions } from '@/lib/teacherTemplates';
+const icons={plan:FileText,notes:BookOpen,activity:ClipboardCheck,test:NotebookPen,scheme:CalendarDays,calendar:CalendarDays,record:NotebookPen,results:BarChart3,time:Clock,map:Map,grid:Grid3X3,target:Target};
+export default function TeacherToolCatalogue({onSelect,creation=false}:{onSelect:(kind:string)=>void;creation?:boolean}) {
+  const [query,setQuery]=useState('');const [group,setGroup]=useState('All');
+  const tools=teacherToolDefinitions.filter(tool=>(group==='All'||tool.group===group)&&tool.title.toLowerCase().includes(query.toLowerCase()));
+  return <section className="space-y-5"><h1 className="text-2xl font-semibold">{creation?'Create':'Tools'}</h1>{creation&&<><div className="relative"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input aria-label="Search teacher tools" placeholder="Search tools" value={query} onChange={e=>setQuery(e.target.value)} className="pl-9" /></div><div className="flex flex-wrap gap-2" role="group" aria-label="Tool categories">{['All','Planning','Assessment','Records'].map(value=><Button key={value} variant={group===value?'secondary':'ghost'} aria-pressed={group===value} onClick={()=>setGroup(value)}>{value}</Button>)}</div></>}
+    <div className="grid grid-cols-3 gap-3 sm:gap-5">{tools.map(tool=>{const Icon=icons[tool.symbol as keyof typeof icons];return <Button key={tool.id} variant="outline" onClick={()=>onSelect(tool.id)} className="teacher-tool-tile flex-col h-auto min-h-36 sm:min-h-44 px-2 py-4 whitespace-normal gap-3"><span className="teacher-tool-art" aria-hidden="true"><svg viewBox="0 0 100 76" className="w-full h-full"><rect x="17" y="8" width="65" height="61" rx="5" fill="currentColor" opacity=".12"/><path d="M24 19H75M24 58H65" stroke="currentColor" strokeWidth="4" strokeLinecap="round" opacity=".55"/><circle cx="84" cy="12" r="4" fill="currentColor"/><path d="M8 45l3-3 3 3-3 3z" fill="currentColor"/></svg><Icon className="absolute h-8 w-8 sm:h-10 sm:w-10 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" strokeWidth={1.6} /></span><span className="font-semibold text-sm sm:text-lg leading-tight break-words">{tool.title}</span></Button>;})}</div>{!tools.length&&<p className="py-8 text-center text-muted-foreground">No matching tools</p>}
+  </section>;
+}

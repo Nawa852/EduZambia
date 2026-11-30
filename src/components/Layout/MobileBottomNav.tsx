@@ -12,7 +12,7 @@ export const MobileBottomNav = () => {
   const location = useLocation();
   const { profile } = useProfile();
   const role = (profile?.role as string) || 'student';
-  const focusedWorkspace = ['student', 'teacher'].includes(role);
+  const focusedWorkspace = role === 'student';
   const items = getPrimaryNavigationByRole(role).slice(0, 5);
   const [curriculumOpen, setCurriculumOpen] = useState(false);
   const pressTimer = useRef<number | null>(null);

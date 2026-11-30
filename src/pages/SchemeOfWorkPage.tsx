@@ -16,6 +16,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { parseSchemeDraft } from '@/lib/teacherDrafts';
 import { useSchool } from '@/hooks/useSchool';
 import { DocumentFlow } from '@/components/Teacher/DocumentFlow';
+import TeacherWizardProgress from '@/components/Teacher/TeacherWizardProgress';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { invokeLessonGenerator } from '@/lib/lessonGeneration';
 import { createNote } from '@/lib/notesWorkspace';
@@ -131,6 +133,10 @@ const SchemeOfWorkPage: React.FC = () => {
 
   const [syl, setSyl] = useState<CurriculumSelection | null>(null);
   const [startTopic, setStartTopic] = useState(0);
+  const [references,setReferences]=useState('');
+  const [framework,setFramework]=useState<'CBC'|'OBC'|''>('');
+  const [classes,setClasses]=useState('');
+  const [outline,setOutline]=useState(false);
 
   /** Fill in syllabus order without inventing mandated revision or test weeks. */
   const fillFromSyllabus = () => {
@@ -157,7 +163,7 @@ const SchemeOfWorkPage: React.FC = () => {
           topic: `${item.t.code ?? ''} ${item.t.title}`.trim(),
           subTopic: item.c ? `${item.c.code}` : '',
           specificOutcomes: item.c ? item.c.title : (item.t.objectives ?? []).join('; '),
-          references: [subject.framework, subject.source_title, subject.syllabus_url, item.t.source_page ? `PDF page ${item.t.source_page}` : '', subject.verification_status === 'syllabus_verified' ? 'Source-checked topic scope' : 'Draft — verify against CDC syllabus'].filter(Boolean).join('; '),
+          references: [references, subject.framework, subject.source_title, subject.syllabus_url, item.t.source_page ? `PDF page ${item.t.source_page}` : '', subject.verification_status === 'syllabus_verified' ? 'Source-checked topic scope' : 'Draft — verify against CDC syllabus'].filter(Boolean).join('; '),
         };
       }),
     }));
@@ -172,7 +178,7 @@ const SchemeOfWorkPage: React.FC = () => {
     try {
       const first = syl.topic ? Math.max(0, syl.topics.findIndex(topic => topic.id === syl.topic?.id)) : 0;
       const assignedTopics = scheduleTopics(syl.topics.slice(first), 13);
-      const sys = `Create a Zambian teacher's scheme of work. Return ONLY a JSON object {"weeks":[{"wk":1,"topic":"","subTopic":"","specificOutcomes":"","content":"","skills":"","values":"","references":""}]} with exactly 13 ordered weeks. Each week MUST cover its preassigned topic; when a topic spans weeks, split the teaching activities, not the source outcomes. Week assignments: ${JSON.stringify(assignedTopics.map((topic,index) => ({week:index+1,topic})))}. Use only the supplied curriculum topics and outcomes; never invent official codes or references. Preserve draft status when unverified. Do not invent mandated revision or exam weeks: these are school scheduling decisions, not syllabus facts. Expand teaching content, skills and values with realistic low-resource activities. Curriculum context: ${JSON.stringify(syl)}`;
+      const sys = `Create a Zambian teacher's scheme of work. Return ONLY a JSON object {"weeks":[{"wk":1,"topic":"","subTopic":"","specificOutcomes":"","content":"","skills":"","values":"","references":""}]} with exactly 13 ordered weeks. Each week MUST cover its preassigned topic; when a topic spans weeks, split the teaching activities, not the source outcomes. Week assignments: ${JSON.stringify(assignedTopics.map((topic,index) => ({week:index+1,topic})))}. Use only the supplied curriculum topics and outcomes; never invent official codes or references. Preserve draft status when unverified. Do not invent mandated revision or exam weeks: these are school scheduling decisions, not syllabus facts. Expand teaching content, skills and values with realistic low-resource activities. Teacher-listed references: ${references}. Cite only these books or the supplied syllabus evidence, never invent titles or pages. Classes: ${classes}. Curriculum context: ${JSON.stringify(syl)}`;
       const { data, error } = await invokeLessonGenerator(supabase, {
         subject: syl.subject.name, grade: gradeLabel(syl.grade), topic: `Term ${s.term} scheme of work`, duration: '13 weeks', systemOverride: sys, jsonOnly: true,
       });
@@ -217,16 +223,19 @@ const SchemeOfWorkPage: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className={`print:hidden space-y-4 ${reviewing ? 'hidden' : ''}`}>
-        <h2 className="text-lg font-semibold">Plan your term</h2>
-        <CurriculumPicker depth="topic" onChange={setSyl} />
+        <TeacherWizardProgress step={outline?2:1} total={2} /><h2 className="text-xl font-semibold">Create a scheme of work</h2>
+        <div className="grid grid-cols-2 gap-1 bg-muted rounded-lg p-1">{(['CBC','OBC'] as const).map(value=><Button key={value} variant={framework===value?'secondary':'ghost'} onClick={()=>setFramework(value)}>{value==='CBC'?'New · CBC':'Old · OBC'}</Button>)}</div>
+        <CurriculumPicker key={framework} framework={framework} depth="topic" onChange={setSyl} />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <div className="space-y-1.5"><Label htmlFor="scheme-term">Term</Label><select id="scheme-term" value={s.term} onChange={e => setField('term', e.target.value)} className="h-10 w-full rounded-md border bg-background px-3"><option value="1">Term 1</option><option value="2">Term 2</option><option value="3">Term 3</option></select></div>
           <div className="space-y-1.5"><Label htmlFor="scheme-year">Year</Label><Input id="scheme-year" type="number" value={s.year} onChange={e => setField('year', e.target.value)} /></div>
           <div className="col-span-2 space-y-1.5 sm:col-span-1"><Label htmlFor="scheme-department">Department</Label><Input id="scheme-department" value={s.department} onChange={e => setField('department', e.target.value)} /></div>
         </div>
-        <Button variant="outline" onClick={fillFromSyllabus} disabled={loading || !syl?.topics.length} className="gap-2"><ListOrdered className="h-4 w-4" />Use syllabus outline</Button>
+        <Label className="block space-y-2">Classes / streams<Input value={classes} onChange={e=>setClasses(e.target.value)} /></Label><Label className="block space-y-2">Textbooks & references<Textarea value={references} onChange={e=>setReferences(e.target.value)} rows={3} /></Label>
+        {!outline?<Button disabled={!syl?.subject || !syl.topics.length || !references.trim()} onClick={()=>setOutline(true)}>Next</Button>:<div className="border-y border-border py-4"><h3 className="font-semibold">Check your term</h3><p>{syl?.subject?.name} · {gradeLabel(syl?.grade || '')} · Term {s.term} · {s.year} · 13 weeks</p><p className="text-sm text-muted-foreground">{classes} · {references}</p></div>}
+        {outline&&<Button variant="outline" onClick={fillFromSyllabus} disabled={loading || !syl?.topics.length} className="gap-2"><ListOrdered className="h-4 w-4" />Use syllabus outline</Button>}
       </div>
-      <DocumentFlow reviewing={reviewing} loading={loading} ready={!!syl?.subject && !!syl.topics.length} onGenerate={aiFill} onReview={() => setReviewing(true)} onSetup={() => setReviewing(false)} />
+      {(reviewing||outline)&&<DocumentFlow reviewing={reviewing} loading={loading} ready={!!syl?.subject && !!syl.topics.length} onGenerate={aiFill} onReview={() => setReviewing(true)} onSetup={() => setReviewing(false)} />}
       {reviewing && <div className="print:hidden flex flex-wrap items-center gap-2">
         <span className="mr-auto text-sm font-medium">Draft · {s.subject || 'Scheme of work'} · 13 weeks</span>
           <Button variant="outline" disabled={loading} onClick={saveToWorkspace}><Save className="h-4 w-4" />Save</Button>

@@ -41,19 +41,29 @@ export const roleLabels: Record<string, string> = {
 };
 
 export function getNavigationByRole(role: string): NavGroup[] {
-  if (role === 'student' || role === 'teacher') return [{ label: 'Workspace', items: [
+  if (role === 'teacher') return [{label:'Workspace',items:[
+    {title:'Home',url:'/dashboard',icon:LayoutDashboard},
+    {title:'Documents',url:'/dashboard?view=documents',icon:FolderOpen},
+    {title:'Create',url:'/dashboard?view=create',icon:FileText},
+    {title:'Chatroom',url:'/community',icon:MessageSquare},
+    {title:'Profile',url:'/profile',icon:User},
+  ]},{label:'This term',items:[
+    {title:'My Term File',url:'/dashboard?create=term-file',icon:FileText},
+    {title:'Timetable',url:'/dashboard?create=timetable',icon:Calendar},
+    {title:'Syllabus',url:'/dashboard?create=syllabus',icon:BookOpen},
+    {title:'Results Analysis',url:'/dashboard?create=results',icon:BarChart3},
+    {title:'Classes',url:'/dashboard?create=classes',icon:GraduationCap},
+    {title:'Students & parents',url:'/dashboard?create=students',icon:Users},
+    {title:'Marking',url:'/dashboard?create=grading',icon:ClipboardCheck},
+    {title:'Resources',url:'/resources',icon:FolderOpen},
+  ]}];
+  if (role === 'student') return [{ label: 'Workspace', items: [
     { title: 'Study Sets', url: '/dashboard', icon: BookOpen, emoji: '📚' },
     { title: 'Solve', url: '/dashboard?view=solve', icon: Brain, emoji: '💡' },
     { title: 'Apps', url: '/dashboard?view=apps', icon: Microscope, emoji: '🧪' },
   ] }, { label: 'More', items: [
     { title: 'Resources', url: '/resources', icon: FolderOpen },
     { title: 'Community', url: '/community', icon: Users },
-    ...(role === 'teacher' ? [
-      { title: 'My Term File', url: '/dashboard?create=term-file', icon: FileText },
-      { title: 'Classes', url: '/dashboard?create=classes', icon: GraduationCap },
-      { title: 'Students & parents', url: '/dashboard?create=students', icon: Users },
-      { title: 'Marking', url: '/dashboard?create=grading', icon: ClipboardCheck },
-    ] : []),
   ] }];
   switch (role) {
     case 'teacher': return teacherNavigation;

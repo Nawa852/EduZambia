@@ -7,12 +7,14 @@ const draftSchema = z.object({
   subject: z.string(), grade: z.string(), duration: z.string(), cover: z.boolean(),
   source: z.string(), brief: z.string(),
   provenance: z.object({url:z.string().nullable(),title:z.string().nullable(),status:z.string(),framework:z.string()}),
+  setup: z.object({reading:z.string(),detail:z.string(),environment:z.string(),exercise:z.boolean(),homework:z.boolean(),date:z.string(),references:z.string(),term:z.string(),year:z.string(),classes:z.string()}).optional(),
 });
 export interface TeacherDocumentDraft {
   version: 1; title: string; body: string; markingKey: string;
   subject: string; grade: string; duration: string; cover: boolean;
   source: string; brief: string;
   provenance: {url:string | null;title:string | null;status:string;framework:string};
+  setup?: {reading:string;detail:string;environment:string;exercise:boolean;homework:boolean;date:string;references:string;term:string;year:string;classes:string};
 }
 export function saveTeacherDraft(draft: TeacherDocumentDraft) {
   const valid = draftSchema.parse(draft) as TeacherDocumentDraft;
