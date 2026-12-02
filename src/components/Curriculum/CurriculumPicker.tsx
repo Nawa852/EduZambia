@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
-  listSubjects, listTopics, listCompetences, gradeLabel,
+  listSubjects, listTopics, listCompetences, gradeLabel, sortCurriculumGrades, sortCurriculumSubjects,
   type CurriculumSubject, type CurriculumTopic, type CurriculumCompetence,
 } from '@/lib/curriculum';
 
@@ -44,9 +44,9 @@ export const CurriculumPicker: React.FC<Props> = ({ onChange, depth = 'competenc
     return () => {current=false;};
   }, [retry]);
 
-  const filteredSubjects=subjects.filter(subject=>!framework || subject.framework.toUpperCase().includes(framework==='OBC'?'ECZ_2013':'CBC_2023'));
-  const grades = useMemo(() => Array.from(new Set(filteredSubjects.map((s) => s.grade))), [subjects,framework]);
-  const gradeSubjects = filteredSubjects.filter((s) => s.grade === grade).sort((a,b) => Number(b.verification_status === 'syllabus_verified') - Number(a.verification_status === 'syllabus_verified'));
+  const filteredSubjects=sortCurriculumSubjects(subjects.filter(subject=>!framework || subject.framework.toUpperCase().includes(framework==='OBC'?'ECZ_2013':'CBC_2023')));
+  const grades = useMemo(() => sortCurriculumGrades(Array.from(new Set(filteredSubjects.map((s) => s.grade)))), [subjects,framework]);
+  const gradeSubjects = filteredSubjects.filter((s) => s.grade === grade);
   const subject = subjects.find((s) => s.id === subjectId) ?? null;
   const topic = topics.find((t) => t.id === topicId) ?? null;
   const competence = competences.find((c) => c.id === competenceId) ?? null;

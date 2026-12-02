@@ -30,5 +30,4 @@ export async function listCompetences(topicIds: string[]): Promise<CurriculumCom
   return data ?? [];
 }
 
-/** "12" -> "Grade 12"; "Form 3" stays. */
-export const gradeLabel = (g: string) => (/^\d+$/.test(g) ? `Grade ${g}` : g);
+export { gradeLabel, curriculumGradeRank, sortCurriculumGrades, sortCurriculumSubjects } from './curriculumOrder';
