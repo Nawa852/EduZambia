@@ -1247,6 +1247,49 @@ export type Database = {
         }
         Relationships: []
       }
+      curriculum_assessment_specs: {
+        Row: {
+          created_at: string
+          exam_code: string
+          framework: string
+          id: string
+          level: string
+          source_page: number | null
+          source_title: string
+          source_url: string
+          specification: NonNullable<Json>
+          subject_name: string
+          verification_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          exam_code: string
+          framework?: string
+          id?: string
+          level?: string
+          source_page?: number | null
+          source_title: string
+          source_url: string
+          specification?: NonNullable<Json>
+          subject_name: string
+          verification_status?: string
+        }
+        Update: {
+          created_at?: string
+          exam_code?: string
+          framework?: string
+          id?: string
+          level?: string
+          source_page?: number | null
+          source_title?: string
+          source_url?: string
+          specification?: NonNullable<Json>
+          subject_name?: string
+          verification_status?: string
+        }
+        Relationships: []
+      }
       curriculum_competences: {
         Row: {
           code: string

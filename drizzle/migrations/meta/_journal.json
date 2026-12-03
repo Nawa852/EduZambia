@@ -43,6 +43,13 @@
       "when": 1796023630123,
       "tag": "0005_add_teacher_setup_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796296038891,
+      "tag": "0006_add_official_assessment_specifications",
+      "breakpoints": true
     }
   ]
 }
