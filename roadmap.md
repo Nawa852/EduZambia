@@ -2,7 +2,7 @@
 - [x] Wire /admin-console and verify admin access, material upload, persistence, and shared count changing from 1 to 2.
 - [x] Research PrepDesk's public workflow and official Zambian curriculum sources; preserve ten uploaded references.
 - [x] Repair authenticated scheme generation, validate lesson/scheme drafts, add curriculum provenance and 29 pending-review sources; verify generation and lesson version saving.
-- [ ] Full national curriculum ingestion and publication — ingest all published CDC ECE/primary/O-level/A-level syllabi with topic/outcome/page provenance; check Nzelu and VISS only as secondary coverage references, never as authority. Official copyrighted PDFs remain linked, not mirrored.
+- [x] Full national curriculum ingestion and publication — imported 227 source-checked CDC ECE/primary/O-level/A-level/YALE subject-grade guides with 5,188 topics, 5,088 outcomes and PDF-page provenance; linked 69 catalogue entries (one duplicate excluded) plus 28 official O-level assessment structures. Official copyrighted PDFs remain linked, not mirrored; generated output remains reviewable.
 - [ ] Complete all four world specifications — blocked on conflicting grade/template/grading rules in uploaded plans and verified source content; do not invent policy or claim full implementation.
 - [x] Repair seven blocking access-rule findings; quick rescan shows none of the seven, seven live-policy regressions pass, and signed-in foreign-record reads are denied.
 - [x] Verify lesson-planner imports/build and desktop/mobile rendering; delete eighteen obsolete onboarding/tour files and repair teacher quick links without removing core four-world tools.

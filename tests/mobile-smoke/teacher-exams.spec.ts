@@ -5,6 +5,7 @@ import { learnerReport, parseMarks } from '../../src/lib/resultsAnalysis';
 import { curriculumSourceText, studyCurriculumContext } from '../../src/lib/curriculumGrounding';
 import type { CurriculumSelection } from '../../src/components/Curriculum/CurriculumPicker';
 import { saveTeacherDraft, teacherExportText, type TeacherDocumentDraft } from '../../src/lib/teacherDocumentDraft';
+import { assessmentSpecificationInstructions, officialAssessmentDefaults, type AssessmentSpecification } from '../../src/lib/assessmentSpecifications';
 
 const setup: TeacherSetup = {
   school: 'Nalionwa Day Secondary', teacher: 'Nawa Mulope', tsNo: 'TS12345', department: 'Computer Science',
@@ -71,4 +72,24 @@ test('study packs retain exact syllabus topic, outcomes, page and source provena
   expect(curriculumSourceText(context)).toContain('Source URL: https://example.org/syllabus.pdf');
   expect(curriculumSourceText(context)).toContain('Verification: syllabus_verified');
   expect(studyCurriculumContext(null)).toBeNull();
+});
+
+const officialSpec: AssessmentSpecification = {
+  id: 'spec-1', subject_name: 'English Language', exam_code: '1021', source_url: 'https://www.exams-council.org.zm/assessment.pdf',
+  source_title: 'ECZ ECSEOL Assessment Schemes 2026', source_page: 19,
+  specification: { facts: ['Section A: Language Structure - 20 marks'], final_examination: { duration_minutes: 150, total_marks: 100, item_count: 4, confidence: 'high' } },
+};
+
+test('only high-confidence official assessment values may be suggested', () => {
+  expect(officialAssessmentDefaults(officialSpec)).toEqual({ duration: 150, totalMarks: 100, questions: 4 });
+  expect(officialAssessmentDefaults({ ...officialSpec, specification: { final_examination: { duration_minutes: 120, confidence: 'review' } } })).toEqual({});
+  expect(officialAssessmentDefaults(null)).toEqual({});
+});
+
+test('official assessment guidance preserves teacher settings and practice-paper status', () => {
+  const prompt = assessmentSpecificationInstructions(officialSpec);
+  expect(prompt).toContain("Keep the teacher's chosen question count, marks and duration");
+  expect(prompt).toContain('PDF page 19');
+  expect(prompt).toContain('Section A: Language Structure - 20 marks');
+  expect(prompt).toContain('Do not reproduce ECZ exemplar questions or call this an ECZ-issued paper');
 });
