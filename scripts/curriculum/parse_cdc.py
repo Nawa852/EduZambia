@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import unicodedata
 from collections import defaultdict
@@ -11,12 +12,30 @@ from pathlib import Path
 from cdc_import import decode_line
 
 ROOT = Path('/tmp/syllabus-fetch')
-OUTPUT = Path(__file__).parent / 'cdc-syllabus-import.json'
+OUTPUT = Path(os.environ.get('CDC_OUTPUT', Path(__file__).parent / 'cdc-syllabus-import.json'))
 CODE_RE = re.compile(r'(?<![\d.])((?:[0-6](?:-[0-6])?)(?:\.\d+){1,5})\.?(?=\s|=|$|[A-Z])')
 BAD_TITLES = {
     'topic', 'sub-topic', 'sub topic', 'specific competence', 'specific competences',
     'learning activities', 'expected standard', 'expected standards', 'general outcomes',
     'specific outcomes', 'competence', 'competences', 'content', 'skills', 'values',
+}
+PRIMARY_ENGLISH_HEADINGS = {
+    '4.1.6': 'STORIES', '4.2.1': 'LISTENING COMPREHENSION',
+    '4.2.2': 'READING COMPREHENSION', '4.2.3': 'READING FLUENCY',
+    '4.2.4': 'SHARED READING', '4.2.5': 'REFERENCE BOOKS',
+    '4.2.6': 'EXTRACTING INFORMATION', '4.4.1': 'TENSES',
+    '4.4.2': 'TYPES OF NOUNS', '4.4.7': 'SUBJECT-VERB AGREEMENT',
+    '5.1.3': 'LANGUAGE IN A SOCIAL SETTING', '5.2.1': 'LISTENING COMPREHENSION',
+    '5.2.3': 'READING FLUENCY', '5.2.5': 'REFERENCE BOOKS',
+    '5.2.6': 'EXTRACTING INFORMATION', '5.3.5': 'SUMMARY',
+    '5.4.3': 'VERBS', '5.4.4': 'PRONOUNS', '5.4.7': 'ADVERBS',
+    '6.1.3': 'LANGUAGE IN A SOCIAL SETTING', '6.1.4': 'DRAMA',
+    '6.1.5': 'POETRY', '6.2.1': 'LISTENING COMPREHENSION',
+    '6.2.2': 'READING COMPREHENSION', '6.2.4': 'SHARED READING',
+    '6.2.6': 'INTERPRETING PRINT RESOURCES', '6.3.2': 'ARGUMENTATIVE WRITING',
+    '6.3.4': 'LETTER WRITING', '6.3.5': 'SUMMARY',
+    '6.3.9': 'EXTRACTING INFORMATION', '6.4.2': 'NOUNS',
+    '6.4.4': 'PRONOUNS', '6.4.9': 'ACTIVE AND PASSIVE VOICE',
 }
 
 
@@ -31,14 +50,15 @@ def clean(text: str, limit: int = 500) -> str:
     for old, new in replacements.items():
         text = text.replace(old, new)
     text = re.split(r'\s{3,}', text)[0]
+    text = re.split(r'\s+-\s+(?=[A-Z])', text)[0]
     text = re.sub(r'^[=\sƔ¢®@|•·]+', '', text)
     text = re.sub(r'\s+', ' ', text).strip(' =|_–—-')
     text = re.sub(r'\.{4,}.*$', '', text).strip()
     return text[:limit].strip()
 
 
-def repair_wrapped_codes(text: str) -> str:
-    lines = text.splitlines()
+def repair_wrapped_codes(text: str, should_decode: bool = True) -> str:
+    lines = [decode_line(line) if should_decode else line for line in text.splitlines()]
     output: list[str] = []
     for line in lines:
         if output and re.search(r'(?:\d+\.)+\s*$', output[-1]) and re.match(r'^\s*\.\d', line):
@@ -151,6 +171,10 @@ def grade_covers(actual: str, expected: str) -> bool:
 
 def parse() -> tuple[list[dict], dict]:
     resources = json.loads((ROOT / 'resources.json').read_text())
+    selected = os.environ.get('CDC_RESOURCES')
+    if selected:
+        selected_ids = {int(value) for value in selected.split(',')}
+        resources = [resource for resource in resources if resource['id'] in selected_ids]
     grouped: dict[tuple[int, str, str], dict] = {}
     references: dict[tuple[int, str, str], dict] = {}
     unmatched: list[dict] = []
@@ -177,8 +201,12 @@ def parse() -> tuple[list[dict], dict]:
                 number = page['page']
                 if number < start or number > end:
                     continue
-                text = repair_wrapped_codes(page['text'])
-                for line in text.splitlines():
+                text = repair_wrapped_codes(page['text'], page.get('extraction') != 'ocr-reviewed')
+                if rid == 251:
+                    text = re.sub(r'(?<![\d.])([1-6])([1-4])\.(\d)', r'\1.\2.\3', text)
+                    text = re.sub(r'(?<![\d.])([1-6])\.([1-4])(\d{1,2})\.(\d)', r'\1.\2.\3.\4', text)
+                lines = text.splitlines()
+                for line_index, line in enumerate(lines):
                     if re.search(r'\.{5,}|…{3,}', line):
                         continue
                     matches = list(CODE_RE.finditer(line))
@@ -190,8 +218,39 @@ def parse() -> tuple[list[dict], dict]:
                         grade = grade_for(code, resource['level'], rid)
                         if not grade:
                             continue
-                        tail = line[match.end():matches[index + 1].start() if index + 1 < len(matches) else len(line)]
+                        next_start = matches[index + 1].start() if index + 1 < len(matches) else len(line)
+                        tail = line[match.end():next_start]
                         title = clean(tail)
+                        segment_count = len(code.split('.'))
+                        ece = code.startswith('0.')
+                        is_outcome = segment_count >= (5 if ece else 4)
+                        if not is_outcome and index + 1 < len(matches):
+                            continuations = []
+                            for following in lines[line_index + 1:line_index + 3]:
+                                candidate = clean(following[match.start():next_start])
+                                if candidate and candidate.lower().strip('. ') not in BAD_TITLES:
+                                    continuations.append(candidate)
+                            if rid == 251 and not ece and segment_count == 3 and not title:
+                                row_parts = []
+                                for following in lines[line_index + 1:line_index + 4]:
+                                    area = following[match.start():].strip()
+                                    first_column = area.split('|')[0].strip()
+                                    candidate = clean(first_column if '|' in area else (first_column.split()[0] if first_column.split() else ''))
+                                    if candidate:
+                                        row_parts.append(candidate)
+                                if row_parts:
+                                    title = row_parts[0]
+                                    for continuation in row_parts[1:]:
+                                        if continuation.isupper():
+                                            title = clean(title + ' ' + continuation)
+                                        else:
+                                            break
+                            elif not title and continuations:
+                                title = continuations[0]
+                            elif not ece and segment_count == 3 and len(title) < 25 and len(continuations) > 1:
+                                title = clean(title + ' ' + continuations[1])
+                        if rid == 251 and re.match(r'^\d{2,}', title):
+                            continue
                         if not title or title.lower().strip('. ') in BAD_TITLES:
                             continue
                         key = (rid, subject, grade)
@@ -214,7 +273,9 @@ def parse() -> tuple[list[dict], dict]:
                         is_outcome = segment_count >= (5 if ece else 4)
                         store = guide['outcomes'] if is_outcome else guide['topics']
                         record = {'code': code, 'title': title, 'source_page': number}
-                        if code not in store or len(title) > len(store[code]['title']):
+                        def quality(value: str) -> float:
+                            return min(len(value), 90) - value.count('=') * 12 - sum(ord(c) < 32 for c in value) * 20
+                        if code not in store or quality(title) > quality(store[code]['title']):
                             store[code] = record
 
     subjects = []
@@ -236,6 +297,11 @@ def parse() -> tuple[list[dict], dict]:
                     'code': code, 'title': reference['title'],
                     'source_page': min(descendants) if descendants else None,
                 }
+        if rid == 251:
+            guide['topics'] = {code: topic for code, topic in guide['topics'].items() if code != '4.4.24'}
+            for code, title in PRIMARY_ENGLISH_HEADINGS.items():
+                if code in guide['topics']:
+                    guide['topics'][code]['title'] = title
         for code, topic in list(guide['topics'].items()):
             reference = references.get((rid, grade, code))
             if reference and (len(reference['title']) > len(topic['title']) or '=' in topic['title']):
