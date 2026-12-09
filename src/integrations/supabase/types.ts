@@ -1816,6 +1816,55 @@ export type Database = {
         }
         Relationships: []
       }
+      document_breakdowns: {
+        Row: {
+          content_hash: string
+          created_at: string
+          grade: string | null
+          id: string
+          is_shared: boolean
+          owner_id: string
+          paper_label: string | null
+          source_kind: string
+          subject: string | null
+          summary: string | null
+          title: string
+          topics: NonNullable<Json>
+          year: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          content_hash: string
+          created_at?: string
+          grade?: string | null
+          id?: string
+          is_shared?: boolean
+          owner_id: string
+          paper_label?: string | null
+          source_kind: string
+          subject?: string | null
+          summary?: string | null
+          title?: string
+          topics?: NonNullable<Json>
+          year?: number | null
+        }
+        Update: {
+          content_hash?: string
+          created_at?: string
+          grade?: string | null
+          id?: string
+          is_shared?: boolean
+          owner_id?: string
+          paper_label?: string | null
+          source_kind?: string
+          subject?: string | null
+          summary?: string | null
+          title?: string
+          topics?: NonNullable<Json>
+          year?: number | null
+        }
+        Relationships: []
+      }
       donor_pledges: {
         Row: {
           amount_zmw: number
@@ -4017,6 +4066,72 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      question_bank: {
+        Row: {
+          answer: string | null
+          breakdown_id: string
+          created_at: string
+          diagram_path: string | null
+          grade: string | null
+          id: string
+          is_shared: boolean
+          marks: number | null
+          owner_id: string
+          paper_label: string | null
+          question: string
+          question_number: string | null
+          source_kind: string
+          subject: string | null
+          topic: string | null
+          year: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          breakdown_id: string
+          created_at?: string
+          diagram_path?: string | null
+          grade?: string | null
+          id?: string
+          is_shared?: boolean
+          marks?: number | null
+          owner_id: string
+          paper_label?: string | null
+          question: string
+          question_number?: string | null
+          source_kind: string
+          subject?: string | null
+          topic?: string | null
+          year?: number | null
+        }
+        Update: {
+          answer?: string | null
+          breakdown_id?: string
+          created_at?: string
+          diagram_path?: string | null
+          grade?: string | null
+          id?: string
+          is_shared?: boolean
+          marks?: number | null
+          owner_id?: string
+          paper_label?: string | null
+          question?: string
+          question_number?: string | null
+          source_kind?: string
+          subject?: string | null
+          topic?: string | null
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "question_bank_breakdown_id_fkey"
+            columns: ["breakdown_id"]
+            isOneToOne: false
+            referencedRelation: "document_breakdowns"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       quiz_attempts: {
         Row: {
