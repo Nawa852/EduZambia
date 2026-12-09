@@ -69,6 +69,12 @@ Use clear, simple English appropriate for Zambian secondary school context. Refe
 - Duration: ${duration || '40 minutes'}
 
 Make it practical, engaging, and fully aligned with the ECZ curriculum.`;
+    const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)];
+    const variation = `\n\nFresh-version brief (make this plan clearly different from earlier plans on the same topic):
+- Teaching approach: ${pick(["inquiry-based discovery", "worked examples then guided practice", "think-pair-share", "problem-based scenario", "demonstration and questioning", "station rotation", "storytelling with a local case", "game-based review"])}
+- Starter style: ${pick(["a quick puzzle", "a real object or picture", "a short story", "a prediction question", "a quick quiz", "a local news or market example"])}
+- Local context: ${pick(["a market in Lusaka", "farming in Southern Province", "the Copperbelt mines", "a village borehole", "Victoria Falls tourism", "a school canteen", "public transport", "a family business"])}
+Use new examples and new questions; keep the required structure and curriculum alignment.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -78,9 +84,10 @@ Make it practical, engaging, and fully aligned with the ECZ curriculum.`;
       },
       body: JSON.stringify({
         model: "google/gemini-3-flash-preview",
+        temperature: 0.9,
         messages: [
           { role: "system", content: systemOverride || systemPrompt },
-          { role: "user", content: userPrompt },
+          { role: "user", content: userPrompt + variation },
         ],
         ...(jsonOnly ? { response_format: { type: "json_object" } } : {}),
       }),
