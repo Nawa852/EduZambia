@@ -1,0 +1,4 @@
+ALTER POLICY "read diagrams" ON storage.objects TO authenticated USING (bucket_id = 'question-diagrams' AND ((storage.foldername(name))[1] = (select auth.uid())::text OR EXISTS (SELECT 1 FROM public.question_bank q WHERE q.diagram_path = name AND (q.is_shared OR q.owner_id = (select auth.uid())))));
+CREATE INDEX IF NOT EXISTS question_bank_owner_idx ON public.question_bank(owner_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS document_breakdowns_owner_idx ON public.document_breakdowns(owner_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS question_bank_diagram_idx ON public.question_bank(diagram_path) WHERE diagram_path IS NOT NULL;

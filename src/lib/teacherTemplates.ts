@@ -3,6 +3,7 @@ export const teacherToolDefinitions = [
   {id:'notes',title:'Lesson Notes',group:'Planning',symbol:'notes'},
   {id:'activities',title:'Activity Sheet',group:'Planning',symbol:'activity'},
   {id:'assessment',title:'Assessment',group:'Assessment',symbol:'test'},
+  {id:'question-bank',title:'Question Bank',group:'Assessment',symbol:'test'},
   {id:'scheme',title:'Scheme of Work',group:'Planning',symbol:'scheme'},
   {id:'forecast',title:'Weekly Forecast',group:'Planning',symbol:'calendar'},
   {id:'record',title:'Records of Work',group:'Records',symbol:'record'},

@@ -2,6 +2,7 @@ import { generateChatCompletion, type GeminiChatMessage } from "npm:@lovable.dev
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
+import { shouldShare, documentHash } from './rules.ts';
 
 const Body = z.object({
   kind: z.enum(["past_paper", "teacher_resource", "learner_note"]),
@@ -25,16 +26,24 @@ For notes or resources, write 5-20 review questions with answers taken only from
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-async function sha256(s: string) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
+const Output = z.object({
+  title: z.string().optional(), subject: z.string().nullish(), grade: z.string().nullish(),
+  year: z.number().int().nullish(), paperLabel: z.string().nullish(), summary: z.string().nullish(),
+  topics: z.array(z.string()).default([]),
+  questions: z.array(z.object({
+    number: z.union([z.string(), z.number()]).nullish(), question: z.string().min(1),
+    answer: z.string().nullish(), marks: z.number().int().nonnegative().nullish(), topic: z.string().nullish(),
+  })).min(1).max(200),
+});
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const auth = req.headers.get("Authorization") ?? "";
   if (!auth.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!url || !key) return json({ error: 'Document storage is unavailable.' }, 503);
+  const sb = createClient(url, key, { global: { headers: { Authorization: auth } } });
   const { data: claims } = await sb.auth.getClaims(auth.slice(7));
   const uid = claims?.claims?.sub as string | undefined;
   if (!uid) return json({ error: "Unauthorized" }, 401);
@@ -42,19 +51,30 @@ Deno.serve(async (req) => {
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return json({ error: parsed.error.flatten() }, 400);
   const b = parsed.data;
-  const share = !!b.share && b.kind !== "learner_note";
-  const hash = await sha256(`${b.kind}|${b.text ?? ""}|${b.file ?? ""}`);
+  const share = shouldShare(b.kind, !!b.share);
+  if (share) {
+    const [{ data: teacher }, { data: admin }] = await Promise.all([
+      sb.rpc('has_role', { _user_id: uid, _role: 'teacher' }),
+      sb.rpc('is_platform_admin', { _user_id: uid }),
+    ]);
+    if (!teacher && !admin) return json({ error: 'Only teachers or administrators can share documents.' }, 403);
+  }
+  const hash = await documentHash(b.kind, b.text, b.file);
 
   // Credit saver: reuse any breakdown of the same document already visible to this user.
   const { data: existing } = await sb.from("document_breakdowns").select("id").eq("content_hash", hash).limit(1).maybeSingle();
-  if (existing) return json({ breakdownId: existing.id, reused: true });
+  if (existing) {
+    const { count } = await sb.from('question_bank').select('id', { count: 'exact', head: true }).eq('breakdown_id', existing.id);
+    if (count) return json({ breakdownId: existing.id, questions: count, reused: true });
+    return json({ error: 'This document has an incomplete breakdown. Please contact your teacher before processing it again.' }, 409);
+  }
 
   const content: Exclude<Extract<GeminiChatMessage, { role: "user" }>["content"], string> = [];
   content.push({ type: "text", text: `Document type: ${b.kind}. Teacher-given details: ${JSON.stringify({ subject: b.subject, grade: b.grade, year: b.year, paper: b.paperLabel })}` });
   if (b.text) content.push({ type: "text", text: `Document:\n${b.text}` });
   if (b.file && b.mimeType) content.push({ type: "file", file: { filename: b.filename || "document", file_data: `data:${b.mimeType};base64,${b.file}` } });
 
-  let out: any;
+  let out: z.infer<typeof Output>;
   try {
     const res = await generateChatCompletion({
       model: "google/gemini-3.8-flash",
@@ -62,11 +82,11 @@ Deno.serve(async (req) => {
       response_format: { type: "json_object" },
     });
     const raw = res.choices?.[0]?.message?.content || "{}";
-    out = JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0] ?? "{}");
+    out = Output.parse(JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0] ?? "{}"));
   } catch (e) {
     return json({ error: "The document could not be broken down. Please try again.", detail: (e as Error).message }, 502);
   }
-  const qs = Array.isArray(out.questions) ? out.questions.filter((q: any) => q?.question).slice(0, 200) : [];
+  const qs = out.questions;
   if (!qs.length) return json({ error: "No questions were found in this document." }, 422);
 
   const meta = {
@@ -80,13 +100,16 @@ Deno.serve(async (req) => {
     summary: out.summary ?? null, topics: Array.isArray(out.topics) ? out.topics.slice(0, 40) : [], is_shared: share, ...meta,
   }).select("id").single();
   if (error) return json({ error: error.message }, 403);
-  const rows = qs.map((q: any) => ({
+  const rows = qs.map(q => ({
     breakdown_id: bd.id, owner_id: uid, source_kind: b.kind, is_shared: share, ...meta,
     question_number: q.number ? String(q.number).slice(0, 20) : null, question: String(q.question),
     answer: q.answer ? String(q.answer) : null, marks: Number.isInteger(q.marks) ? q.marks : null,
     topic: q.topic ? String(q.topic).slice(0, 200) : null,
   }));
   const { error: qe } = await sb.from("question_bank").insert(rows);
-  if (qe) return json({ error: qe.message }, 500);
+  if (qe) {
+    await sb.from('document_breakdowns').delete().eq('id', bd.id);
+    return json({ error: qe.message }, 500);
+  }
   return json({ breakdownId: bd.id, questions: rows.length, reused: false });
 });

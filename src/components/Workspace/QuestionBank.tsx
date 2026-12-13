@@ -36,7 +36,7 @@ export default function QuestionBank({ role }: { role: string }) {
     const paths = (data ?? []).map(q => q.diagram_path).filter(Boolean) as string[];
     if (paths.length) {
       const { data: signed } = await supabase.storage.from('question-diagrams').createSignedUrls(paths, 3600);
-      setDiagrams(Object.fromEntries((signed ?? []).filter(s => s.signedUrl).map(s => [s.path!, s.signedUrl])));
+      setDiagrams(Object.fromEntries((signed ?? []).flatMap(s => s.path && s.signedUrl ? [[s.path, s.signedUrl]] : [])));
     }
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -73,7 +73,7 @@ export default function QuestionBank({ role }: { role: string }) {
 
   return (
     <div className="space-y-5">
-      <section className="space-y-3 rounded-2xl border p-4">
+      <section className="space-y-3 border-b pb-4">
         <h3 className="font-semibold">Add a document</h3>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Document type">
           {(isTeacher ? [['past_paper', 'Past paper'], ['teacher_resource', 'Teaching resource']] : [['learner_note', 'My notes']]).map(([k, l]) => (
@@ -92,6 +92,7 @@ export default function QuestionBank({ role }: { role: string }) {
         <Textarea aria-label="Or paste the text" placeholder="Or paste the text" rows={3} value={text} onChange={e => setText(e.target.value)} />
         <Button onClick={breakDown} disabled={busy}>{busy ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Breaking down…</> : 'Break into questions'}</Button>
         <p className="text-xs text-muted-foreground">Each document is processed once and saved. {kind === 'learner_note' ? 'Your notes stay private.' : 'Past papers and resources are shared with all users.'}</p>
+        <p className="text-xs text-muted-foreground">AI answers are drafts, not official marking keys. Review questions and attach any missing diagrams before classroom use.</p>
       </section>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -104,11 +105,11 @@ export default function QuestionBank({ role }: { role: string }) {
       {!visible.length ? <p className="rounded-2xl border p-6 text-center text-sm text-muted-foreground">No questions yet. Add a past paper, resource or notes to start your bank.</p>
         : mode === 'cards' && current ? (
           <div className="space-y-3">
-            <button type="button" onClick={() => setFlipped(f => !f)} className="min-h-48 w-full rounded-2xl border bg-card p-6 text-left">
+            <Button variant="outline" onClick={() => setFlipped(f => !f)} className="h-auto min-h-48 w-full flex-col items-start whitespace-normal rounded-lg p-6 text-left">
               <p className="mb-2 text-xs text-muted-foreground">{[current.subject, current.grade, current.year].filter(Boolean).join(' · ')} — {flipped ? 'Answer' : 'Question'} (tap to flip)</p>
               <p className="whitespace-pre-wrap">{flipped ? (current.answer || 'No answer saved.') : current.question}</p>
               {!flipped && <Diagram q={current} />}
-            </button>
+            </Button>
             <div className="flex items-center justify-between">
               <Button variant="outline" size="sm" onClick={() => { setCard(c => Math.max(0, c - 1)); setFlipped(false); }} disabled={card === 0}><ChevronLeft className="h-4 w-4" />Previous</Button>
               <span className="text-sm">{card + 1} / {visible.length}</span>

@@ -22,3 +22,4 @@
 - Teacher timetables reuse owner-scoped notes, validate non-overlapping periods, and pass explicit schedule text into forecasts so no parallel store or invented lesson times are needed.
 - Teacher reference creators use a shared three-step source/details/review wizard and sample-derived template instructions; reference output is layout evidence, never authoritative curriculum or grading policy.
 - The repeatable CDC importer splits combined books into real subject-grade guides and validates topic codes, outcomes and PDF pages; official assessment structures guide Form 4 practice papers without overriding teacher settings or reproducing exemplar items.
+- Document breakdowns use authenticated owner/shared question records and a content-hash cache; learner notes remain private and saved Q&A, flashcards and uploaded diagrams require no new inference.
