@@ -5,7 +5,7 @@ import {
   Bell, Shield, PieChart,
   Briefcase, Heart, Wrench, Sparkles,
   Layers, Timer, Award,
-  Microscope, Bot, Zap, Rocket, Monitor,
+  Microscope, Bot, LayoutGrid, Home, Zap, Rocket, Monitor,
   DollarSign, Flag, Lock, Search, Bookmark, Code,
   type LucideIcon
 } from "lucide-react";
@@ -42,25 +42,28 @@ export const roleLabels: Record<string, string> = {
 
 export function getNavigationByRole(role: string): NavGroup[] {
   if (role === 'teacher') return [{label:'Workspace',items:[
-    {title:'Home',url:'/dashboard',icon:LayoutDashboard},
-    {title:'Documents',url:'/dashboard?view=documents',icon:FolderOpen},
-    {title:'Create',url:'/dashboard?view=create',icon:FileText},
-    {title:'Chatroom',url:'/community',icon:MessageSquare},
-    {title:'Profile',url:'/profile',icon:User},
+    {title:'Home',url:'/dashboard',icon:Home},
+    {title:'Solve',url:'/dashboard?view=solve',icon:Sparkles},
+    {title:'Practice',url:'/dashboard?view=apps',icon:Target},
+    {title:'Teach',url:'/dashboard?view=documents',icon:BookOpen},
+    {title:'Classes',url:'/dashboard?view=classes',icon:Users},
   ]},{label:'This term',items:[
+    {title:'Create',url:'/dashboard?view=create',icon:FileText},
     {title:'My Term File',url:'/dashboard?create=term-file',icon:FileText},
     {title:'Timetable',url:'/dashboard?create=timetable',icon:Calendar},
     {title:'Syllabus',url:'/dashboard?create=syllabus',icon:BookOpen},
     {title:'Results Analysis',url:'/dashboard?create=results',icon:BarChart3},
-    {title:'Classes',url:'/dashboard?create=classes',icon:GraduationCap},
     {title:'Students & parents',url:'/dashboard?create=students',icon:Users},
     {title:'Marking',url:'/dashboard?create=grading',icon:ClipboardCheck},
     {title:'Resources',url:'/resources',icon:FolderOpen},
+    {title:'Chatroom',url:'/community',icon:MessageSquare},
+    {title:'Profile',url:'/profile',icon:User},
   ]}];
   if (role === 'student') return [{ label: 'Workspace', items: [
-    { title: 'Study Sets', url: '/dashboard', icon: BookOpen, emoji: '📚' },
-    { title: 'Solve', url: '/dashboard?view=solve', icon: Brain, emoji: '💡' },
-    { title: 'Apps', url: '/dashboard?view=apps', icon: Microscope, emoji: '🧪' },
+    { title: 'Home', url: '/dashboard', icon: LayoutGrid },
+    { title: 'Synapse', url: '/dashboard?view=solve', icon: Sparkles },
+    { title: 'Practice', url: '/dashboard?view=apps', icon: Target },
+    { title: 'Me', url: '/profile', icon: User },
   ] }, { label: 'More', items: [
     { title: 'Resources', url: '/resources', icon: FolderOpen },
     { title: 'Community', url: '/community', icon: Users },

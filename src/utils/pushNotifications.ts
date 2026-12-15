@@ -21,8 +21,8 @@ export function getNotificationPermission(): NotificationPermission | 'unsupport
 export function showLocalNotification(title: string, options?: NotificationOptions) {
   if (Notification.permission === 'granted') {
     new Notification(title, {
-      icon: '/favicon.svg',
-      badge: '/favicon.svg',
+      icon: '/favicon.png',
+      badge: '/favicon.png',
       ...options,
     });
   }

@@ -35,3 +35,5 @@
 - [x] User confirmed ECZ permission; added document upload/paste breakdown, saved question bank, Q&A, flashcards and diagram attachments. Learner-note generation, answers, flashcards, reload, diagram rendering and credit-free repeated upload verified on a phone; 45 regression executions passed.
 - [ ] Bulk ingest the entire historical ECZ paper archive — not completed; needs a complete discoverable paper catalogue and per-paper extraction/review, not further permission confirmation.
 - [ ] Automatic ingestion from every existing learner/teacher upload surface and diagrams in existing study sets — the new question bank accepts uploads, but legacy upload surfaces are not yet connected.
+
+- [ ] Rebuild student and teacher Home, Synapse, Practice and Me from the uploaded designs with the single new logo; use studley.ai for inner pages.

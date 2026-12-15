@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/Auth/AuthProvider';
-import SynapseLogo from '@/assets/edu-zambia-logo.svg';
+import SynapseLogo from '@/assets/brandLogo';
 
 interface DocumentScannerProps {
   onUploadComplete?: (url: string, fileName: string) => void;
