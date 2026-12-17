@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { createNote, listNotes, type WorkspaceNote } from '@/lib/notesWorkspace';
+import synapseLogo from '@/assets/brandLogo';
 
 /* ------------------------------------------------------------------ types */
 
@@ -181,6 +182,7 @@ const BrightSphereWorkplacePage = ({ compact = false }: { compact?: boolean }) =
   const [attachment, setAttachment] = useState<{ name: string; base64: string; mime: string; dataUrl?: string } | null>(null);
   const [subject, setSubject] = useState('');
   const [topic, setTopic] = useState('');
+  const [inputMode, setInputMode] = useState<'camera' | 'type'>('type');
   const [strengths, setStrengths] = useState<string[]>([]);
   const [gaps, setGaps] = useState<string[]>([]);
   const [nextAction, setNextAction] = useState<Reply['nextAction'] | null>(null);
@@ -356,13 +358,13 @@ const BrightSphereWorkplacePage = ({ compact = false }: { compact?: boolean }) =
 
   return (
     <div className="space-y-5">
-      {compact ? <header className="pt-6 pb-4"><div className="flex justify-between items-center"><Button variant="outline" className="rounded-full gap-2" onClick={openHistory}><History className="h-4 w-4" />Solve history</Button>{turns.length>0&&<Button variant="ghost" onClick={()=>{setTurns([]);setNextAction(null);}}>New question</Button>}</div><h1 className="text-3xl font-semibold text-center mt-12">What are we solving?</h1><p className="text-center text-sm text-muted-foreground mt-3">A question, a photo, a fresh perspective.</p><div className="grid grid-cols-2 gap-2 mt-6"><input aria-label="Subject" value={subject} onChange={e=>setSubject(e.target.value)} placeholder="Subject" className="bg-background border border-input rounded-lg px-3 py-2 text-sm min-w-0" /><input aria-label="Topic" value={topic} onChange={e=>setTopic(e.target.value)} placeholder="Topic (optional)" className="bg-background border border-input rounded-lg px-3 py-2 text-sm min-w-0" /></div></header> : header}
+      {compact ? <header className="flex items-center justify-between gap-3 pt-2"><Button variant="ghost" size="icon" aria-label="Solve history" title="Solve history" onClick={openHistory}><History className="h-6 w-6" /></Button><div className="flex rounded-2xl bg-card p-1 border border-border"><Button variant="ghost" aria-pressed={inputMode==='camera'} onClick={()=>{setInputMode('camera');cameraRef.current?.click();}} className={`h-11 rounded-xl gap-2 ${inputMode==='camera'?'bg-secondary':''}`}><Camera className="h-4 w-4" />Camera</Button><Button variant="ghost" aria-pressed={inputMode==='type'} onClick={()=>setInputMode('type')} className={`h-11 rounded-xl gap-2 ${inputMode==='type'?'bg-secondary':''}`}><PenTool className="h-4 w-4" />Type</Button></div><Button variant="ghost" size="icon" aria-label="New question" title="New question" onClick={()=>{setTurns([]);setNextAction(null);setAttachment(null);setInput('');}}><Sparkles className="h-5 w-5 text-primary" /></Button></header> : header}
 
-      <div className={cn('grid gap-5',!compact&&'lg:grid-cols-[1fr_300px]')}>
+      <div className={cn('grid gap-5 min-w-0',!compact&&'lg:grid-cols-[1fr_300px]')}>
         {/* conversation */}
-        <div className="space-y-4">
-          <div className={cn('p-4',!compact&&'rounded-2xl border border-border/50',compact&&'rounded-lg bg-card border border-border')}>
-            <div className="flex flex-wrap gap-1.5">
+        <div className="space-y-4 min-w-0">
+          <div className={cn('p-4',!compact&&'rounded-2xl border border-border/50',compact&&'border-0 rounded-none p-0')}>
+            <div className={compact ? 'hidden' : 'flex flex-wrap gap-1.5'}>
               {CAPABILITIES.map((c) => {
                 const Icon = c.icon;
                 const active = forced === c.id;
@@ -382,6 +384,8 @@ const BrightSphereWorkplacePage = ({ compact = false }: { compact?: boolean }) =
               })}
             </div>
 
+            {compact && turns.length === 0 && <div className="min-h-[42dvh] flex items-center justify-center py-8">{attachment?.dataUrl ? <img src={attachment.dataUrl} alt="Question attachment" className="max-h-[40dvh] max-w-full object-contain rounded-xl" /> : <img src={synapseLogo} alt="Synapse" className="brand-watermark w-44 h-44 sm:w-60 sm:h-60 object-contain" />}</div>}
+            {compact && <div className="flex gap-1 overflow-x-auto no-scrollbar pb-2" aria-label="Solve subjects">{['Biology','Math','General','Chemistry','Languages'].map(value=><Button key={value} variant="ghost" aria-pressed={(subject||'General')===value} onClick={()=>setSubject(value==='General'?'':value)} className={`shrink-0 rounded-full text-base px-3 ${(subject||'General')===value?'text-foreground font-bold':'text-muted-foreground'}`}>{value}</Button>)}</div>}
             {attachment && (
               <div className="mt-3 flex items-center gap-2 rounded-xl bg-muted/60 px-3 py-2 text-xs">
                 <Paperclip className="h-3.5 w-3.5" />
@@ -400,8 +404,8 @@ const BrightSphereWorkplacePage = ({ compact = false }: { compact?: boolean }) =
               }}
               rows={3}
               aria-label="Question"
-              placeholder="Ask anything, paste your work, or attach a past paper…"
-              className="mt-3 resize-none rounded-2xl text-sm"
+              placeholder={compact ? "Type a message…" : "Ask anything, paste your work, or attach a past paper…"}
+              className={compact ? "resize-none rounded-2xl text-base bg-secondary border-border" : "mt-3 resize-none rounded-2xl text-sm"}
             />
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -429,7 +433,7 @@ const BrightSphereWorkplacePage = ({ compact = false }: { compact?: boolean }) =
                 onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ''; }} />
             </div>
 
-            {turns.length === 0 && (
+            {!compact && turns.length === 0 && (
               <div className="mt-4 space-y-1.5">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Try</div>
                 {STARTERS.map((s) => (
@@ -581,7 +585,7 @@ const BrightSphereWorkplacePage = ({ compact = false }: { compact?: boolean }) =
           </Card>
         </div>}
       </div>
-      <Sheet open={historyOpen} onOpenChange={setHistoryOpen}><SheetContent side="left" className="creation-workspace flex flex-col"><SheetHeader><SheetTitle>Solve history</SheetTitle><SheetDescription>Your saved questions and answers</SheetDescription></SheetHeader><div className="overflow-y-auto flex-1">{historyLoading?<Loader2 className="animate-spin mx-auto mt-10" />:historyError?<div role="alert"><p>Could not load history.</p><Button onClick={openHistory}>Retry</Button></div>:!savedHistory.length?<div className="text-center py-16"><span className="text-5xl" aria-hidden="true">🎓</span><h3 className="text-xl font-semibold mt-6">No Solve History</h3></div>:savedHistory.map(n=><Button key={n.id} variant="ghost" className="h-auto py-4 w-full text-left justify-start whitespace-normal border-b border-border" onClick={()=>{try{const data=JSON.parse(n.content);if(!Array.isArray(data.turns))throw new Error();setTurns(data.turns);setHistoryOpen(false);}catch{toast.error('This history entry could not be opened');}}}>{n.title}</Button>)}</div></SheetContent></Sheet>
+      <Sheet open={historyOpen} onOpenChange={setHistoryOpen}><SheetContent side="left" className="creation-workspace flex flex-col"><SheetHeader><SheetTitle>Solve history</SheetTitle><SheetDescription>Your saved questions and answers</SheetDescription></SheetHeader><div className="overflow-y-auto flex-1">{historyLoading?<Loader2 className="animate-spin mx-auto mt-10" />:historyError?<div role="alert"><p>Could not load history.</p><Button onClick={openHistory}>Retry</Button></div>:!savedHistory.length?<div className="text-center py-16"><img src={synapseLogo} alt="" className="brand-watermark w-20 h-20 object-contain mx-auto" /><h3 className="text-xl font-semibold mt-6">No Solve History</h3></div>:savedHistory.map(n=><Button key={n.id} variant="ghost" className="h-auto py-4 w-full text-left justify-start whitespace-normal border-b border-border" onClick={()=>{try{const data=JSON.parse(n.content);if(!Array.isArray(data.turns))throw new Error();setTurns(data.turns);setHistoryOpen(false);}catch{toast.error('This history entry could not be opened');}}}>{n.title}</Button>)}</div></SheetContent></Sheet>
     </div>
   );
 };

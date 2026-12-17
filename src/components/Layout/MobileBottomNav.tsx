@@ -35,7 +35,7 @@ export const MobileBottomNav = () => {
                 className={cn(
                   'h-full min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 touch-manipulation hover:bg-transparent',
                   floating ? 'rounded-[1.5rem]' : 'rounded-lg my-1 h-[50px]',
-                  isActive ? (floating ? 'bg-brand-gradient text-white hover:text-white' : 'text-primary bg-primary/10') : 'text-muted-foreground',
+                  isActive ? (floating ? 'bg-brand-gradient text-primary-foreground hover:text-primary-foreground' : 'text-primary bg-primary/10') : 'text-muted-foreground',
                 )}>
                 <item.icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.2 : 1.75} />
                 <span className={cn('text-xs leading-none', isActive ? 'font-semibold' : 'font-medium')}>{isCurriculum ? current.code : (item.shortTitle ?? item.title)}</span>

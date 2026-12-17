@@ -152,6 +152,7 @@ function App() {
             <Routes>
               {/* Public */}
               <Route path="/" element={<Index />} />
+              <Route path="/index" element={<Navigate to="/dashboard" replace />} />
               <Route path="/auth" element={<AuthPage />} />
               <Route path="/login" element={<AuthPage />} />
               <Route path="/signup" element={<AuthPage />} />

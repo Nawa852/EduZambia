@@ -23,3 +23,4 @@
 - Teacher reference creators use a shared three-step source/details/review wizard and sample-derived template instructions; reference output is layout evidence, never authoritative curriculum or grading policy.
 - The repeatable CDC importer splits combined books into real subject-grade guides and validates topic codes, outcomes and PDF pages; official assessment structures guide Form 4 practice papers without overriding teacher settings or reproducing exemplar items.
 - Document breakdowns use authenticated owner/shared question records and a content-hash cache; learner notes remain private and saved Q&A, flashcards and uploaded diagrams require no new inference.
+- Home overview and teacher document groups reuse existing owner-scoped records and shared creation sheets; query-aware navigation keeps the new screen layout connected without a parallel store.

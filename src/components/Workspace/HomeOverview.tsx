@@ -27,7 +27,7 @@ function PlanCard({ title, heading, text, action, onAction, onViewAll }: { title
   return <section className="home-card p-5 space-y-3">
     <div className="flex items-center gap-3"><span className="home-icon tone-brand h-10 w-10"><BookOpen className="h-5 w-5" /></span><h2 className="text-lg font-semibold flex-1">{title}</h2><Button variant="link" onClick={onViewAll} className="h-auto p-0 text-primary">View all</Button></div>
     <div><h3 className="text-xl font-bold break-words">{heading}</h3><p className="text-sm text-muted-foreground mt-1">{text}</p></div>
-    <Button onClick={onAction} className="bg-brand-gradient w-full h-14 rounded-full text-base font-semibold relative">{action}<span className="absolute right-4 grid place-items-center h-8 w-8 rounded-full bg-white/20"><ChevronRight className="h-4 w-4" /></span></Button>
+    <Button onClick={onAction} className="bg-brand-gradient w-full h-14 rounded-full text-base font-semibold relative">{action}<span className="absolute right-4 grid place-items-center h-8 w-8 rounded-full bg-primary-foreground/20"><ChevronRight className="h-4 w-4" /></span></Button>
   </section>;
 }
 
@@ -37,8 +37,8 @@ export default function HomeOverview({ teacher, userName, lastPlan, onTool, onVi
   const client = useQueryClient();
   const [adding, setAdding] = useState(false);
   const [goal, setGoal] = useState('');
-  const teacherStats = useQuery({ queryKey: ['teacher-home', user?.id], queryFn: () => loadTeacherHomeStats(user!.id), enabled: !!user && teacher });
-  const studentStats = useQuery({ queryKey: ['student-home', user?.id], queryFn: () => loadStudentHomeStats(user!.id), enabled: !!user && !teacher });
+  const teacherStats = useQuery({ queryKey: ['teacher-home', user?.id], queryFn: () => { if (!user) throw new Error('Sign in required'); return loadTeacherHomeStats(user.id); }, enabled: !!user && teacher });
+  const studentStats = useQuery({ queryKey: ['student-home', user?.id], queryFn: () => { if (!user) throw new Error('Sign in required'); return loadStudentHomeStats(user.id); }, enabled: !!user && !teacher });
   const now = new Date();
   const first = userName.split(' ')[0];
   const t = teacherStats.data; const s = studentStats.data;
@@ -68,7 +68,7 @@ export default function HomeOverview({ teacher, userName, lastPlan, onTool, onVi
       </div>
       <PlanCard title="Teaching Plan" heading={lastPlan ? lastPlan : 'No lesson scheduled'} text={lastPlan ? 'Your most recent lesson plan.' : 'Add a teaching goal to plan your day.'} action="Start Planning" onAction={() => onTool('lesson-plan')} onViewAll={() => onView('documents')} />
     </> : <>
-      <div className="grid grid-cols-2 gap-3">
+      <>{studentStats.isError && <p role="alert" className="text-sm text-destructive">Could not load your study progress. <Button variant="link" className="h-auto p-0" onClick={()=>studentStats.refetch()}>Retry</Button></p>}<div className="grid grid-cols-2 gap-3">
         <div className="home-card p-4 sm:p-5 min-w-0">
           <div className="flex items-center gap-2.5"><span className="home-icon tone-green"><Clock className="h-4 w-4" /></span><span className="font-semibold text-sm">Focus Time</span></div>
           <p className="text-3xl font-bold mt-4 leading-tight">{formatFocus(s?.focusToday ?? 0)}<br />today</p>
@@ -82,7 +82,7 @@ export default function HomeOverview({ teacher, userName, lastPlan, onTool, onVi
           {adding ? <form className="mt-3 flex gap-2" onSubmit={e => { e.preventDefault(); void saveGoal(); }}><Input autoFocus aria-label="New goal" placeholder="e.g. Revise algebra" value={goal} onChange={e => setGoal(e.target.value)} className="h-10 min-w-0" /><Button type="submit" size="icon" aria-label="Save goal" className="shrink-0"><Check className="h-4 w-4" /></Button></form> : <Button variant="outline" onClick={() => setAdding(true)} className="mt-3 rounded-full gap-2"><Plus className="h-4 w-4" />Add a goal</Button>}
         </div>
       </div>
-      <PlanCard title="Study Plan" heading={next ? next.title : 'No task scheduled'} text={next ? (next.due_date && next.due_date <= today ? 'Due today' : `Due ${next.due_date ?? 'soon'}`) : 'Add a study goal to plan your day.'} action="Start Session" onAction={() => onTool(null)} onViewAll={() => setAdding(true)} />
+      </><PlanCard title="Study Plan" heading={next ? next.title : 'No task scheduled'} text={next ? (next.due_date && next.due_date <= today ? 'Due today' : `Due ${next.due_date ?? 'soon'}`) : 'Add a study goal to plan your day.'} action="Start Session" onAction={() => onTool(null)} onViewAll={() => setAdding(true)} />
       {next && <Button variant="ghost" className="w-full rounded-full gap-2" onClick={async () => { try { await completeStudyGoal(next.id); await client.invalidateQueries({ queryKey: ['student-home'] }); } catch { toast.error('Could not update your goal'); } }}><Check className="h-4 w-4" />Mark “{next.title}” done</Button>}
     </>}
   </section>;
