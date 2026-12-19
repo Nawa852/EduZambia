@@ -36,4 +36,5 @@
 - [ ] Bulk ingest the entire historical ECZ paper archive — not completed; needs a complete discoverable paper catalogue and per-paper extraction/review, not further permission confirmation.
 - [ ] Automatic ingestion from every existing learner/teacher upload surface and diagrams in existing study sets — the new question bank accepts uploads, but legacy upload surfaces are not yet connected.
 
-- [ ] Rebuild student and teacher Home, Synapse, Practice and Me from the uploaded designs with the single new logo; use studley.ai for inner pages.
+- [x] Rebuilt student/teacher Home, Solve, Practice and Teach with uploaded-design styling, single logo, real home records, grouped documents, Apps/Resources tabs and connected study creation. Verified signed-in study generation/save/reopen, goals, teacher navigation/creation and phone/desktop layouts; 57 focused tests passed.
+- [ ] Exact full Studley inner-page and app parity — human-body atlas, full simulation catalogue, two-host podcasts and exact reference assets are not implemented; current models remain explicitly simplified. No exact-clone claim.

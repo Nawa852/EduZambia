@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 import {
   Upload, Sparkles, FileText, BookOpen, Brain, ClipboardList,
   MessageSquare, Send, RotateCw, Check, X, ChevronLeft, ChevronRight,
-  Loader2, Wand2, GraduationCap, CalendarDays, FolderOpen,
+  Loader2, Wand2, GraduationCap, CalendarDays, FolderOpen, Mic, Square,
 } from 'lucide-react';
 import ResourcePicker from '@/components/Resources/ResourcePicker';
 import { downloadAsFile } from '@/lib/resourceRepository';
@@ -28,7 +28,11 @@ const fileToBase64 = (file: File): Promise<string> =>
     r.readAsDataURL(file);
   });
 
-const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '' }: { initialSet?: SavedStudySet; noteId?: string; onSaved?: ()=>void; initialSource?: string } = {}) => {
+const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '', initialMode = 'paste' }: { initialMode?: 'upload' | 'paste' | 'record'; initialSet?: SavedStudySet; noteId?: string; onSaved?: ()=>void; initialSource?: string } = {}) => {
+  const [mode, setMode] = useState(initialMode);
+  const [listening, setListening] = useState(false);
+  const recognition = useRef<any>(null);
+  useEffect(() => () => recognition.current?.stop(), []);
   const [topic, setTopic] = useState('');
   const [curriculum, setCurriculum] = useState<CurriculumSelection | null>(null);
   const [showCurriculum, setShowCurriculum] = useState(false);
@@ -50,7 +54,20 @@ const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '' }: { in
   const [pickerOpen, setPickerOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const toggleRecording = () => {
+    if (listening) { recognition.current?.stop(); return; }
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) { toast.error('Recording is unavailable in this browser. Paste your notes or upload a file instead.'); return; }
+    const rec = new SpeechRecognition();
+    rec.lang = 'en-GB'; rec.continuous = true; rec.interimResults = false;
+    rec.onresult = (event: any) => { let transcript = ''; for (let i = event.resultIndex; i < event.results.length; i++) if (event.results[i].isFinal) transcript += event.results[i][0].transcript + ' '; setText(previous => [previous, transcript.trim()].filter(Boolean).join('\n')); };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => { setListening(false); toast.error('Could not record. Check microphone access or paste your notes.'); };
+    recognition.current = rec;
+    try { rec.start(); setListening(true); } catch { setListening(false); toast.error('Could not start the microphone.'); }
+  };
   const generate = async () => {
+    recognition.current?.stop();
     if (!topic.trim() && !text.trim() && !file) {
       toast.error('Add a topic, paste text, or upload a file first.');
       return;
@@ -99,6 +116,7 @@ const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '' }: { in
         {/* Hero */}
         {!studySet && <header className="space-y-1.5"><h1 className="text-2xl font-semibold">Create a study set</h1></header>}
 
+        {!studySet && <div className="space-y-3"><div className="grid grid-cols-3 gap-2">{(['upload','paste','record'] as const).map(value=><Button key={value} variant="outline" aria-pressed={mode===value} className={`h-12 rounded-2xl capitalize gap-2 ${mode===value?'bg-brand-gradient':''}`} onClick={()=>{setMode(value); if(value==='upload')fileRef.current?.click();}}>{value==='upload'?<Upload className="h-4 w-4" />:value==='record'?<Mic className="h-4 w-4" />:<FileText className="h-4 w-4" />}{value}</Button>)}</div>{mode==='record'&&<Button variant="outline" className="w-full rounded-full gap-2" onClick={toggleRecording}>{listening?<Square className="h-4 w-4" />:<Mic className="h-4 w-4" />}{listening?'Stop recording':'Start recording'}</Button>}</div>}
         {!studySet ? (
           <UploadPanel
             topic={topic} setTopic={setTopic}
