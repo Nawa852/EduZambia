@@ -38,3 +38,8 @@
 
 - [x] Rebuilt student/teacher Home, Solve, Practice and Teach with uploaded-design styling, single logo, real home records, grouped documents, Apps/Resources tabs and connected study creation. Verified signed-in study generation/save/reopen, goals, teacher navigation/creation and phone/desktop layouts; 57 focused tests passed.
 - [ ] Exact full Studley inner-page and app parity — human-body atlas, full simulation catalogue, two-host podcasts and exact reference assets are not implemented; current models remain explicitly simplified. No exact-clone claim.
+
+## Complete implementation specification — current delivery
+- [ ] Source-first Plus: combined private uploads/text/folders/curriculum, editable analysis, retained drafts, Study Set / Lesson Set selection, grouped auto-save and reopen. Checking now.
+- [ ] Existing-bank past-paper search: subject/topic/grade/year filtering, original records, diagram links, selected Q&A without inference. Checking now; actual historical archive ingestion remains uncompleted.
+- [ ] Broader specification remains partial: school-authorised results approval/distribution and achievement certificates, session-level attendance audit, ClassCheck, full licensed anatomy atlas, resource/audio inventories and external import integrations are not completed in this delivery.

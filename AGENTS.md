@@ -24,3 +24,4 @@
 - The repeatable CDC importer splits combined books into real subject-grade guides and validates topic codes, outcomes and PDF pages; official assessment structures guide Form 4 practice papers without overriding teacher settings or reproducing exemplar items.
 - Document breakdowns use authenticated owner/shared question records and a content-hash cache; learner notes remain private and saved Q&A, flashcards and uploaded diagrams require no new inference.
 - Home overview and teacher document groups reuse existing owner-scoped records and shared creation sheets; query-aware navigation keeps the new screen layout connected without a parallel store.
+- Source-first creation reuses owner-scoped tagged notes for resumable creation sessions and grouped Lesson Sets, private study-resource originals, the existing Study Set engine and authenticated lesson invoker; local extraction and existing-question selection avoid duplicate inference and parallel content stores.
