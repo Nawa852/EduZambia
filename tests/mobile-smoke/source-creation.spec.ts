@@ -1,5 +1,5 @@
 import { test,expect } from '@playwright/test';
-import { validateCreation,validYearRange,parseLessonSet,validateLessonComponents,materialText,escapeSearch,parseCreationDraft } from '../../src/lib/sourceCreation';
+import { validateCreation,validYearRange,parseLessonSet,validateLessonComponents,materialText,escapeSearch,parseCreationDraft,reusableNoteText } from '../../src/lib/sourceCreation';
 import { validateSourceFile } from '../../src/lib/sourceFiles';
 const sources=[{id:'1',title:'Algebra source',kind:'text' as const,text:'Solve x + 2 = 5. Subtract 2 from both sides.',warnings:[]}];
 test('source analysis requires readable material or a topic instruction',()=>{expect(validateCreation([],'')).toContain('Add readable');expect(validateCreation([],'Prepare algebra revision')).toBeNull();expect(validateCreation(sources,'')).toBeNull();});
@@ -10,3 +10,5 @@ test('lesson set validates and reopens one grouped package',()=>{const value={ve
 test('creation session restores sources and does not parse other note types',()=>{expect(parseCreationDraft(JSON.stringify({version:1,kind:'creation-session',sources,instructions:'Teach algebra'}))?.sources[0].text).toContain('x + 2');expect(parseCreationDraft('{"kind":"study-set"}')).toBeNull();});
 test('unsupported files and oversized uploads are rejected before storage',()=>{expect(()=>validateSourceFile({name:'notes.exe',size:5})).toThrow('Use PDF');expect(()=>validateSourceFile({name:'notes.pdf',size:11*1024*1024})).toThrow('10 MB');expect(()=>validateSourceFile({name:'notes.docx',size:500})).not.toThrow();});
 test('past paper search strips filter-control punctuation',()=>{expect(escapeSearch('Algebra%,(year)')).toBe('Algebra   year');});
+
+test("reusing a study package uses its learning content, not only its original source",()=>{expect(reusableNoteText(JSON.stringify({kind:"study-set",pack:{summary:"Inverse operations isolate variables",keyPoints:["Check by substitution"],flashcards:[{q:"Solve x + 2 = 5",a:"x = 3"}]},source:"Original source"}))).toContain("x = 3");});
