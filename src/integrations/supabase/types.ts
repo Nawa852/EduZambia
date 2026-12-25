@@ -14,6 +14,85 @@ export type Database = {
   }
   public: {
     Tables: {
+      achievement_certificates: {
+        Row: {
+          academic_year: number
+          batch_id: string
+          certificate_number: string
+          class_name: string
+          id: string
+          issued_at: string
+          issuer_id: string
+          issuer_name: string
+          learner_name: string
+          percent: number
+          revocation_reason: string | null
+          revoked_at: string | null
+          school_id: string
+          school_name: string
+          student_id: string
+          subject: string
+          template_version: number
+          term: string
+        }
+        ComputedFields: never
+        Insert: {
+          academic_year: number
+          batch_id: string
+          certificate_number?: string
+          class_name: string
+          id?: string
+          issued_at?: string
+          issuer_id: string
+          issuer_name: string
+          learner_name: string
+          percent: number
+          revocation_reason?: string | null
+          revoked_at?: string | null
+          school_id: string
+          school_name: string
+          student_id: string
+          subject: string
+          template_version?: number
+          term: string
+        }
+        Update: {
+          academic_year?: number
+          batch_id?: string
+          certificate_number?: string
+          class_name?: string
+          id?: string
+          issued_at?: string
+          issuer_id?: string
+          issuer_name?: string
+          learner_name?: string
+          percent?: number
+          revocation_reason?: string | null
+          revoked_at?: string | null
+          school_id?: string
+          school_name?: string
+          student_id?: string
+          subject?: string
+          template_version?: number
+          term?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "achievement_certificates_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "result_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "achievement_certificates_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admin_users: {
         Row: {
           created_at: string
@@ -4268,6 +4347,172 @@ export type Database = {
         }
         Relationships: []
       }
+      result_audit: {
+        Row: {
+          action: string
+          actor_id: string
+          batch_id: string
+          created_at: string
+          detail: NonNullable<Json>
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          batch_id: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          batch_id?: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "result_audit_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "result_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      result_batches: {
+        Row: {
+          academic_year: number
+          approved_at: string | null
+          approved_by: string | null
+          assessment_date: string
+          certificate_percent: number | null
+          class_id: string
+          class_name: string
+          created_at: string
+          id: string
+          maximum: number
+          pass_percent: number
+          period_kind: string
+          published_at: string | null
+          review_note: string | null
+          school_id: string
+          school_name: string
+          state: string
+          subject: string
+          teacher_id: string
+          term: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          academic_year: number
+          approved_at?: string | null
+          approved_by?: string | null
+          assessment_date?: string
+          certificate_percent?: number | null
+          class_id: string
+          class_name: string
+          created_at?: string
+          id?: string
+          maximum: number
+          pass_percent: number
+          period_kind?: string
+          published_at?: string | null
+          review_note?: string | null
+          school_id: string
+          school_name: string
+          state?: string
+          subject: string
+          teacher_id: string
+          term: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          academic_year?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          assessment_date?: string
+          certificate_percent?: number | null
+          class_id?: string
+          class_name?: string
+          created_at?: string
+          id?: string
+          maximum?: number
+          pass_percent?: number
+          period_kind?: string
+          published_at?: string | null
+          review_note?: string | null
+          school_id?: string
+          school_name?: string
+          state?: string
+          subject?: string
+          teacher_id?: string
+          term?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "result_batches_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "result_batches_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      result_entries: {
+        Row: {
+          batch_id: string
+          comment: string
+          id: string
+          learner_name: string
+          mark: number | null
+          status: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id: string
+          comment?: string
+          id?: string
+          learner_name: string
+          mark?: number | null
+          status?: string
+          student_id: string
+        }
+        Update: {
+          batch_id?: string
+          comment?: string
+          id?: string
+          learner_name?: string
+          mark?: number | null
+          status?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "result_entries_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "result_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       school_announcements: {
         Row: {
           audience: string
@@ -5966,16 +6211,32 @@ export type Database = {
         Returns: undefined
       }
       calculate_user_streak: { Args: { p_user_id: string }; Returns: number }
+      can_manage_result_batch: { Args: { _batch_id: string }; Returns: boolean }
       can_read_connected_profile: {
         Args: { _profile_id: string }
         Returns: boolean
       }
+      can_read_result_batch: { Args: { _batch_id: string }; Returns: boolean }
       create_guardian_link_code: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
       create_parent_invite_for_student: {
         Args: { _student_id: string }
+        Returns: string
+      }
+      create_result_batch: {
+        Args: {
+          _certificate?: number
+          _class_id: string
+          _kind: string
+          _maximum: number
+          _pass: number
+          _school_id: string
+          _term: string
+          _title: string
+          _year: number
+        }
         Returns: string
       }
       delete_email: {
@@ -6194,6 +6455,25 @@ export type Database = {
         }[]
       }
       redeem_guardian_link_code: { Args: { _code: string }; Returns: string }
+      result_batch_summary: { Args: { _batch_id: string }; Returns: Json }
+      revoke_achievement_certificate: {
+        Args: { _id: string; _reason: string }
+        Returns: undefined
+      }
+      save_result_marks: {
+        Args: { _batch_id: string; _entries: Json }
+        Returns: undefined
+      }
+      school_workspace_roster: {
+        Args: { _offset?: number; _school_id: string }
+        Returns: {
+          full_name: string
+          grade: string
+          member_role: string
+          user_id: string
+        }[]
+      }
+      school_workspace_summary: { Args: { _school_id: string }; Returns: Json }
       search_my_notes: {
         Args: { _limit?: number; _q: string }
         Returns: {
@@ -6223,6 +6503,10 @@ export type Database = {
         }
       }
       teacher_owns_class: { Args: { _class_id: string }; Returns: boolean }
+      transition_result_batch: {
+        Args: { _action: string; _batch_id: string; _note?: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role:
