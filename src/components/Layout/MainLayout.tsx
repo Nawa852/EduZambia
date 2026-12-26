@@ -50,7 +50,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const role = (profile?.role as string) || 'student';
-  const focusedWorkspace = ['student', 'teacher'].includes(role);
+  const focusedWorkspace = ['student', 'teacher', 'guardian', 'institution'].includes(role);
   const [activeSchedule, setActiveSchedule] = useState<ReturnType<typeof getActiveNow>>(undefined);
   const [dismissed, setDismissed] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);

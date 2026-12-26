@@ -43,3 +43,9 @@
 - [x] Source-first Plus delivery: source input before output choice, combined private TXT upload/text, editable review, saved draft reload, real Study Set and Lesson Set generation, grouped automatic saving, edited lesson reopening and Word export checked; 69 regressions pass. PDF/DOCX/PPTX/image readers exist but full format/OCR acceptance remains unverified.
 - [x] Existing-bank search interface: subject/topic/grade/year filtering and honest empty results verified. Actual question selection, diagram provenance and no-inference package extraction remain unverified because there are zero indexed past-paper questions. Archive ingestion still outstanding.
 - [ ] Broader specification remains partial: school-authorised results approval/distribution and achievement certificates, session-level attendance audit, ClassCheck, full licensed anatomy atlas, resource/audio inventories and external import integrations are not completed in this delivery.
+
+## Connected parent, school and results continuation
+- [ ] Rebuild parent and school home/navigation in uploaded Synapse style; retain existing family and school tools.
+- [ ] Add school-reviewed result entry, publication, family distribution, certificates and audit; verify permissions and real workflows.
+- [ ] Test mobile/desktop pages and critical regressions; update coverage and implementation report.
+- [ ] Full remaining specification: archive ingestion, licensed full anatomy atlas, ClassCheck, audio inventory, external imports and aggregate term report/correction workflows. Needs authoritative sources/integration choices and further implementation; do not claim completion.

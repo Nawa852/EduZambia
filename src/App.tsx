@@ -45,6 +45,7 @@ const OAuthConsent = React.lazy(() => import('@/pages/OAuthConsent'));
 
 // Lazy: Hub pages
 const Dashboard = React.lazy(() => import('@/pages/Dashboard'));
+const AcademicResultsPage = React.lazy(() => import('@/pages/AcademicResultsPage'));
 const LearnHub = React.lazy(() => import('@/pages/hubs/LearnHub'));
 const CurriculumPage = React.lazy(() => import('@/pages/CurriculumPage'));
 const AIHub = React.lazy(() => import('@/pages/hubs/AIHub'));
@@ -177,6 +178,7 @@ function App() {
 
               {/* ─── Hub Pages ─────────────────────────────────── */}
               <Route path="/dashboard" element={<PG><Dashboard /></PG>} />
+              <Route path="/academic-results" element={<PG><AcademicResultsPage /></PG>} />
               <Route path="/learn" element={<PG><LearnHub /></PG>} />
               <Route path="/curriculum" element={<PG><CurriculumPage /></PG>} />
               <Route path="/ai" element={<PG><AIHub /></PG>} />

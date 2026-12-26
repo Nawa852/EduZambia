@@ -1,4 +1,4 @@
-const corePaths = ['/dashboard', '/teacher', '/resources', '/community', '/profile'];
+const corePaths = ['/dashboard', '/academic-results', '/teacher', '/resources', '/community', '/profile'];
 
 /** Restrict retired screens, not the data or embedded document creators. */
 export function workspaceRedirect(role: string, pathname: string): string | null {

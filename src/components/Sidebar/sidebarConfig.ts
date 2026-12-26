@@ -41,6 +41,20 @@ export const roleLabels: Record<string, string> = {
 };
 
 export function getNavigationByRole(role: string): NavGroup[] {
+  if (role === 'guardian' || role === 'parent') return [{label:'Family',items:[
+    {title:'Home',url:'/dashboard',icon:Home},
+    {title:'Children',url:'/dashboard?view=children',icon:Heart},
+    {title:'Results',url:'/dashboard?view=results',icon:BarChart3},
+    {title:'Updates',url:'/dashboard?view=messages',icon:MessageSquare},
+    {title:'Me',url:'/profile',icon:User},
+  ]},{label:'Family tools',items:guardianNavigation.flatMap(g=>g.items).filter(i=>i.url!=='/dashboard')}];
+  if (role === 'institution' || role === 'school_admin') return [{label:'School',items:[
+    {title:'Home',url:'/dashboard',icon:Home},
+    {title:'People',url:'/dashboard?view=people',icon:Users},
+    {title:'Results',url:'/dashboard?view=results',icon:BarChart3},
+    {title:'Awards',url:'/dashboard?view=certificates',icon:Award},
+    {title:'School',url:'/dashboard?view=settings',icon:Building2},
+  ]},{label:'School tools',items:institutionNavigation.flatMap(g=>g.items).filter(i=>i.url!=='/dashboard')}];
   if (role === 'teacher') return [{label:'Workspace',items:[
     {title:'Home',url:'/dashboard',icon:Home},
     {title:'Solve',url:'/dashboard?view=solve',icon:Sparkles},
@@ -67,6 +81,7 @@ export function getNavigationByRole(role: string): NavGroup[] {
   ] }, { label: 'More', items: [
     { title: 'Resources', url: '/resources', icon: FolderOpen },
     { title: 'Community', url: '/community', icon: Users },
+    { title: 'School results', url: '/academic-results', icon: BarChart3 },
   ] }];
   switch (role) {
     case 'teacher': return teacherNavigation;
@@ -270,7 +285,7 @@ export function getPrimaryNavigationByRole(role: string): NavItem[] {
 
 
 export function getCommandNavigationByRole(role: string): Array<NavItem & { group: string }> {
-  if (role === 'student' || role === 'teacher') return getNavigationByRole(role).flatMap(group => group.items.map(item => ({ ...item, group: group.label })));
+  if (['student','teacher','guardian','institution'].includes(role)) return getNavigationByRole(role).flatMap(group => group.items.map(item => ({ ...item, group: group.label })));
   // All hub pages for the command palette
   const baseItems: Array<NavItem & { group: string }> = [
     { title: "Home", url: "/dashboard", icon: LayoutDashboard, group: "Navigate", shortTitle: "Home" },

@@ -12,7 +12,7 @@ export const MobileBottomNav = () => {
   const location = useLocation();
   const { profile } = useProfile();
   const role = (profile?.role as string) || 'student';
-  const floating = ['student', 'teacher'].includes(role);
+  const floating = ['student', 'teacher', 'guardian', 'institution'].includes(role);
   const items = getPrimaryNavigationByRole(role).slice(0, 5);
   const [curriculumOpen, setCurriculumOpen] = useState(false);
   const { hidden } = useScrollDirection();

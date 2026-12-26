@@ -25,7 +25,7 @@ export const TopNavbar = () => {
   const { profile } = useProfile();
   const role = (profile?.role as string) || 'student';
   const roleLabel = roleLabels[role] || 'Student';
-  const focusedWorkspace = ['student', 'teacher'].includes(role);
+  const focusedWorkspace = ['student', 'teacher', 'guardian', 'institution'].includes(role);
   const showMessenger = !focusedWorkspace && (isStudentNavVisible('/connect?tab=messenger') || role !== 'student');
 
   const handleSignOut = async () => {

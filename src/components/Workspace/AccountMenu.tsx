@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { User, Settings, LogOut, Bookmark, FolderOpen, Users, Moon, Sun } from 'lucide-react';
+import { User, Settings, LogOut, Bookmark, FolderOpen, Users, Moon, Sun, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -15,7 +15,7 @@ export default function AccountMenu({ large = false, className }: { large?: bool
   const { profile } = useProfile();
   const { theme, setTheme } = useTheme();
   const role = (profile?.role as string) || 'student';
-  const focused = ['student', 'teacher'].includes(role);
+  const focused = ['student', 'teacher', 'guardian', 'institution'].includes(role);
   const item = 'cursor-pointer gap-2.5 py-2.5 rounded-xl mx-1';
   return <DropdownMenu>
     <DropdownMenuTrigger asChild>
@@ -30,6 +30,7 @@ export default function AccountMenu({ large = false, className }: { large?: bool
       <div className="px-3 py-3"><p className="font-bold text-sm truncate">{profile?.full_name || 'User'}</p><p className="text-[11px] text-muted-foreground mt-0.5">{roleLabels[role] || 'Student'}</p></div>
       <DropdownMenuSeparator />
       {focused && <>
+        <DropdownMenuItem onClick={() => navigate('/academic-results')} className={item}><BarChart3 className="h-4 w-4" /> School results & certificates</DropdownMenuItem>
         <DropdownMenuItem onClick={() => navigate('/resources')} className={item}><FolderOpen className="h-4 w-4" /> Resources</DropdownMenuItem>
         <DropdownMenuItem onClick={() => navigate('/community')} className={item}><Users className="h-4 w-4" /> Community</DropdownMenuItem>
         <DropdownMenuSeparator />

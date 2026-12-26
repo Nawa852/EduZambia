@@ -1,4 +1,5 @@
 import React from 'react';
+import ResultsWorkspace from '@/components/Academic/ResultsWorkspace';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGuardianData } from '@/hooks/useGuardianData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -25,14 +26,14 @@ const ParentChildProfilePage: React.FC = () => {
         title="Child not found"
         description="This child is not linked to your account yet."
         actionLabel="Link a child"
-        onAction={() => navigate('/family?tab=link')}
+        onAction={() => navigate('/dashboard?view=children')}
       />
     );
   }
 
   return (
     <div className="space-y-6">
-      <button onClick={() => navigate('/family?tab=children')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground print:hidden">
+      <button onClick={() => navigate('/dashboard?view=children')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground print:hidden">
         <ArrowLeft className="w-4 h-4" /> All children
       </button>
 
@@ -48,6 +49,7 @@ const ParentChildProfilePage: React.FC = () => {
         </CardContent>
       </Card>
 
+      <ResultsWorkspace mode="reader" studentId={studentId} />
       <div className="grid gap-4 sm:grid-cols-4">
         <Stat icon={BookOpen} label="Lessons done" value={child.lessonCompletionsCount} />
         <Stat icon={Target} label="Quizzes" value={child.quizStats.totalAttempts} />
