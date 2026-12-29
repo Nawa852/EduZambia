@@ -9,7 +9,7 @@
 - Retired social and video records remain owner-scoped; group rosters require membership, and profile reads require ownership, an active teaching/family connection, or protected admin authorization to preserve student privacy.
 - Open educational imports use a separate source-URL-deduplicated catalogue with protected admin writes; full text requires recorded per-item licence and attribution, and reading levels never imply official curriculum verification.
 - Student and teacher home share WorkspaceHome and plus-menu creation sheets; dashboard view query parameters select embedded workspace views, and shared navigation matches those parameters so tabs remain exclusive without reopening retired routes. WorkspaceRouteGate preserves canonical workspace/menu destinations and owner-scoped records to prevent data loss.
-- Scope creation-workspace theme tokens to student/teacher layouts and creation dialogs so reference-inspired styling does not change other stakeholder interfaces.
+- Share workspace theme tokens across education roles; academic results use guarded school-owned transactions for review, publication, certificates and audit.
 - Print creation documents and report cards through an isolated cloned document surface so exports omit navigation, modal chrome, and inactive review tabs.
 - Source-checked curriculum drafts retain topic codes, outcome summaries and PDF-page provenance deterministically; generated teaching detail remains reviewable, and copyrighted source documents are linked rather than mirrored.
 - Store validated study packs and recall/quiz progress as versioned tagged envelopes in existing owner-scoped notes, reusing note folders so generated sets persist across devices without a parallel unprotected store.

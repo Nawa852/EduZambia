@@ -2,7 +2,7 @@ import { z } from 'zod';
 export const resultSettingsSchema = z.object({
   title: z.string().trim().min(1).max(160), term: z.string().trim().min(1).max(40),
   year: z.coerce.number().int().min(2000).max(2200), kind: z.enum(['interim','final']),
-  maximum: z.coerce.number().positive().max(10000), pass: z.coerce.number().min(0).max(100),
+  maximum: z.coerce.number().positive().max(10000), pass: z.preprocess(v => typeof v === 'string' && !v.trim() ? NaN : v, z.coerce.number().min(0).max(100)),
   certificate: z.number().min(0).max(100).nullable(),
 });
 export type ResultState = 'draft'|'submitted'|'approved'|'published';

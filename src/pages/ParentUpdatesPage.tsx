@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -26,18 +27,19 @@ const ParentUpdatesPage: React.FC = () => {
   const qc = useQueryClient();
   const [openId, setOpenId] = useState<string | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['parent-updates', user?.id],
     enabled: !!user,
     staleTime: 30_000,
     queryFn: async () => {
-      const { data: updates } = await supabase
+      const { data: updates, error } = await supabase
         .from('parent_updates')
         .select('id, subject, body, ai_generated, sent_at, created_at, read_at, student_id, teacher_id')
         .eq('parent_id', user!.id)
         .order('created_at', { ascending: false })
         .limit(50);
 
+      if (error) throw error;
       const rows = (updates ?? []) as Update[];
       const ids = [...new Set(rows.flatMap((r) => [r.student_id, r.teacher_id]).filter(Boolean))];
       const { data: people } = ids.length
@@ -55,7 +57,8 @@ const ParentUpdatesPage: React.FC = () => {
   const open = async (id: string, unread: boolean) => {
     setOpenId((c) => (c === id ? null : id));
     if (unread) {
-      await supabase.from('parent_updates').update({ read_at: new Date().toISOString() }).eq('id', id);
+      const { error } = await supabase.from('parent_updates').update({ read_at: new Date().toISOString() }).eq('id', id);
+      if (error) { toast.error('Could not mark this update read'); return; }
       qc.invalidateQueries({ queryKey: ['parent-updates', user?.id] });
     }
   };
@@ -63,6 +66,8 @@ const ParentUpdatesPage: React.FC = () => {
   if (isLoading) {
     return <div className="space-y-3">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}</div>;
   }
+
+  if (isError) return <div role="alert" className="home-card p-5"><p>Could not load teacher updates.</p><Button variant="outline" onClick={()=>refetch()}>Retry</Button></div>;
 
   if (!data || data.length === 0) {
     return (

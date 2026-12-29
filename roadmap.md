@@ -45,7 +45,7 @@
 - [ ] Broader specification remains partial: school-authorised results approval/distribution and achievement certificates, session-level attendance audit, ClassCheck, full licensed anatomy atlas, resource/audio inventories and external import integrations are not completed in this delivery.
 
 ## Connected parent, school and results continuation
-- [ ] Rebuild parent and school home/navigation in uploaded Synapse style; retain existing family and school tools.
-- [ ] Add school-reviewed result entry, publication, family distribution, certificates and audit; verify permissions and real workflows.
-- [ ] Test mobile/desktop pages and critical regressions; update coverage and implementation report.
+- [x] Parent and school home/navigation now use the uploaded Synapse style and real records; signed-in home rendering checked. Existing family tools retained.
+- [ ] School-reviewed result entry, publication, family distribution, certificates and audit implemented; real end-to-end acceptance remains unverified. Temporary account test failed at school creation; repeated sandbox pauses expired test sessions.
+- [x] Fifteen focused regression tests pass; signed-in academic results/certificate empty states checked at phone and desktop sizes. Latest compilation clean; report updated.
 - [ ] Full remaining specification: archive ingestion, licensed full anatomy atlas, ClassCheck, audio inventory, external imports and aggregate term report/correction workflows. Needs authoritative sources/integration choices and further implementation; do not claim completion.
