@@ -29,3 +29,5 @@
 - School timetable periods, lessons and substitutions are school-owner-managed records with database-enforced clash rules; teachers and learners read only their own week through a caller-scoped function, so staff names and cover notes never leak across schools or classes.
 
 - Shared upload, library and audiobook reads use the authenticated shared-file-access function; signing checks the file-folder owner’s sharing record, while direct storage reads stay owner-scoped to prevent forged catalogue entries from exposing private files.
+
+- Teacher teams are joined only through a code-checked function and share immutable document snapshots that members copy into their own owner-scoped notes; live notes are never exposed to colleagues.

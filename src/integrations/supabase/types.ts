@@ -6079,6 +6079,103 @@ export type Database = {
         }
         Relationships: []
       }
+      teacher_team_documents: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          kind: string
+          shared_by: string
+          tags: string[]
+          team_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          kind: string
+          shared_by: string
+          tags?: string[]
+          team_id: string
+          title: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          shared_by?: string
+          tags?: string[]
+          team_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teacher_team_documents_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teacher_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teacher_team_members: {
+        Row: {
+          display_name: string
+          joined_at: string
+          team_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          display_name?: string
+          joined_at?: string
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          display_name?: string
+          joined_at?: string
+          team_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teacher_team_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teacher_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teacher_teams: {
+        Row: {
+          created_at: string
+          id: string
+          join_code: string
+          name: string
+          owner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          join_code: string
+          name: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          join_code?: string
+          name?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
       teaching_resources: {
         Row: {
           created_at: string
@@ -6781,6 +6878,7 @@ export type Database = {
         }
         Returns: string
       }
+      create_teacher_team: { Args: { _name: string }; Returns: string }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
@@ -6991,8 +7089,11 @@ export type Database = {
         Args: { _school_id: string; _user_id: string }
         Returns: boolean
       }
+      is_teaching_account: { Args: { _user: string }; Returns: boolean }
+      is_team_member: { Args: { _team_id: string }; Returns: boolean }
       join_class_with_code: { Args: { _code: string }; Returns: string }
       join_school_with_code: { Args: { _code: string }; Returns: string }
+      join_teacher_team: { Args: { _code: string }; Returns: string }
       mark_parent_update_read: { Args: { _id: string }; Returns: undefined }
       move_to_dlq: {
         Args: {
@@ -7022,6 +7123,7 @@ export type Database = {
         }[]
       }
       owns_study_assignment: { Args: { _id: string }; Returns: boolean }
+      owns_team: { Args: { _team_id: string }; Returns: boolean }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
@@ -7117,6 +7219,7 @@ export type Database = {
         }
       }
       teacher_owns_class: { Args: { _class_id: string }; Returns: boolean }
+      team_teacher_name: { Args: { _user: string }; Returns: string }
       transition_result_batch: {
         Args: { _action: string; _batch_id: string; _note?: string }
         Returns: undefined

@@ -94,3 +94,8 @@
 ## Selected security fixes
 - [x] Removed open reads for individual votes, mentor/partnership contact records, retired social reactions and course reviews; preserved public vote totals through a guarded aggregate. Feature-switch descriptions are staff-only; the app reads settings through a narrow function.
 - [x] Direct upload/library/audiobook reads are owner-only. Shared reading uses an authenticated function that verifies the file-owner sharing record before signing a short-lived link; fabricated sharing records are refused. Tested private owner access, outsider denial, sharing/revocation, forged records, anonymous denial and audiobook playback; running-app audiobook check and two regression tests passed.
+
+## Nzelu feature comparison and Teams
+- [x] Compared Nzelu's public feature list with Synapse (the signed-in dashboard could not be opened): lesson plans, schemes, forecasts, records of work, assessments, notes and activity sheets, results analysis with Excel/CSV/photo import, Term File, question bank and chat already exist.
+- [x] Teams: a teacher starts a team, colleagues join with a 6-character code, members share a snapshot of their own documents, and any member copies one into their own documents. Members-only access; API and phone checks passed with two teacher accounts and one outsider.
+- [ ] Not built: sharing straight from an open document, shared department schemes, mobile-money subscriptions, and anything visible only inside a signed-in Nzelu account.
