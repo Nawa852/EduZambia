@@ -82,3 +82,7 @@
 - [x] School side: Classes overview with today's register, attendance report by date range, and school calendar (owner-only add/read) verified signed in at phone size; home tiles and menu links added.
 - [ ] School timetable (periods, rooms, substitutions, conflicts) — not started.
 - [ ] Teachers and learners cannot yet see the school calendar; assigning to individual learners and editing an assignment after sending are not built. `get_class_roster` still lists inactive enrolments in progress totals.
+
+## Teacher Home: start list, term dates, classes and subjects
+- [x] From the uploaded screenshots, in Synapse styling: "Start here" five-step list ticked from real records (hideable), term countdown from teacher-entered dates, "My latest work", and a classes-and-subjects setup (grade, stream, class teacher, subjects from checked syllabus lists or typed, departments headed). Saved in a private tagged note. Phone check passed: save class, department, term dates, reload, hide list; 3 rule tests pass.
+- [ ] Saved classes and subjects do not yet prefill the lesson-plan, scheme or timetable forms; "Print a lesson plan" is ticked when the teacher opens a plan from that step, since printing itself cannot be detected.

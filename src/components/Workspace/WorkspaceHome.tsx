@@ -20,6 +20,7 @@ import GeneratedDocument from './GeneratedDocument';
 import ResultsAnalysis from './ResultsAnalysis';
 import ResultsWorkspace from '@/components/Academic/ResultsWorkspace';
 import TeacherTeachHub from '@/components/Teacher/TeacherTeachHub';
+import TeacherStartHere from '@/components/Teacher/TeacherStartHere';
 import HomeOverview from './HomeOverview';
 import AccountMenu from './AccountMenu';
 import SourceCreationWorkspace from './SourceCreationWorkspace';
@@ -91,7 +92,7 @@ export default function WorkspaceHome({ role, userName }: { role: string; userNa
     setLoading(true); setError(false);
     try {
       const [notes,dirs] = await Promise.all([listNotes(),listFolders()]);
-      setRecent(notes.filter(n=>!n.tags?.includes('solve-history')&&!n.tags?.includes('teacher-timetable')&&!n.tags?.includes('sba-register')));setFolders(dirs);
+      setRecent(notes.filter(n=>!n.tags?.includes('solve-history')&&!n.tags?.includes('teacher-timetable')&&!n.tags?.includes('sba-register')&&!n.tags?.includes('teaching-setup')));setFolders(dirs);
     } catch { setError(true); } finally { setLoading(false); }
   }, [user]);
   useEffect(() => { void load(); }, [load]);
@@ -108,6 +109,7 @@ export default function WorkspaceHome({ role, userName }: { role: string; userNa
     {view !== 'solve' && <div className="flex items-center justify-between gap-3 pb-3 pt-2 lg:pt-0"><Button variant="outline" className="rounded-full h-11 gap-2 px-4 text-base font-semibold bg-card" onClick={()=>setFoldersOpen(true)}><FolderOpen className="h-5 w-5 text-warning" />{folders.find(f=>f.id===folderId)?.name || 'Folders'}</Button><AccountMenu large className="lg:hidden" /></div>}
     {view === 'solve' ? <Suspense fallback={<div role="status" aria-label="Loading Solve" className="py-12 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>}><Tutor compact /></Suspense> : <>
     {view === 'study-sets' && !folderId && <HomeOverview teacher={isTeacher} userName={userName} lastPlan={recent.find(n=>documentKind(n)==='lesson-plan')?.title} onTool={openTool} onView={changeView} />}
+    {isTeacher&&view==='study-sets'&&!folderId&&<TeacherStartHere notes={recent} onTool={openTool} onOpen={setSelected} />}
     {isTeacher&&view==='study-sets'&&!folderId&&<section className="space-y-3"><h2 className="text-xl font-semibold">Your packages & drafts</h2>{recent.filter(n=>n.tags.some(t=>['study-set','lesson-set','creation-session'].includes(t))).map(n=><Button key={n.id} variant="outline" className="w-full h-auto py-4 justify-between whitespace-normal text-left" onClick={()=>setSelected(n)}>{n.title}<ChevronRight className="h-4 w-4 shrink-0" /></Button>)}{!recent.some(n=>n.tags.some(t=>['study-set','lesson-set','creation-session'].includes(t)))&&<p className="text-sm text-muted-foreground">Add sources with Plus to create your first package.</p>}</section>}
     {isTeacher&&view==='study-sets'&&!folderId&&<ExploreVideos onStudy={text=>{setSource(text);setTool('source-first');setOpen(true);}} />}
     {isTeacher&&view==='create'&&<TeacherToolCatalogue creation onSelect={openTool} />}
