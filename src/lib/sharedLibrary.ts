@@ -1,3 +1,4 @@
+import { sharedFileUrl } from './sharedFileAccess';
 import { supabase } from '@/integrations/supabase/client';
 
 export const LIBRARY_BUCKET = 'shared-library';
@@ -146,11 +147,7 @@ export async function uploadToLibrary(opts: LibraryUpload): Promise<LibraryItem>
 }
 
 export async function getLibraryUrl(item: Pick<LibraryItem, 'bucket' | 'storage_path'>) {
-  const { data, error } = await supabase.storage
-    .from(item.bucket)
-    .createSignedUrl(item.storage_path, 60 * 60);
-  if (error) throw error;
-  return data?.signedUrl ?? null;
+  return sharedFileUrl(item.bucket, item.storage_path);
 }
 
 export async function downloadLibraryItem(item: LibraryItem) {

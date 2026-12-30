@@ -1,3 +1,4 @@
+import { listAudiobookFiles, sharedFileUrl } from '@/lib/sharedFileAccess';
 import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Headphones, Loader2, Play, RotateCcw, RotateCw } from 'lucide-react';
@@ -15,7 +16,7 @@ export default function Audiobooks() {
   const [search, setSearch] = useState('');
   const [playing, setPlaying] = useState<{ title: string; name: string; url: string } | null>(null);
   const [opening, setOpening] = useState('');
-  const books = useQuery({ queryKey: ['audiobooks'], queryFn: async () => { const { data, error } = await supabase.storage.from(BUCKET).list(FOLDER, { limit: 1000, sortBy: { column: 'name', order: 'asc' } }); if (error) throw error; return uniqueAudiobooks(data); } });
+  const books = useQuery({ queryKey: ['audiobooks'], queryFn: async () => { return uniqueAudiobooks(await listAudiobookFiles()); } });
   const { user } = useAuth();
   const audio = useRef<HTMLAudioElement>(null);
   const lastSaved = useRef(0);
@@ -32,12 +33,13 @@ export default function Audiobooks() {
   const jump = (seconds: number) => { const el = audio.current; if (el) el.currentTime = Math.max(0, Math.min(el.duration || Infinity, el.currentTime + seconds)); };
   const play = async (title: string, name: string) => {
     setOpening(title);
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(`${FOLDER}/${name}`, 6 * 3600);
-    setOpening('');
-    if (error || !data) { toast.error('Could not open this audiobook'); return; }
-    void remember(true);
-    lastSaved.current = 0;
-    setPlaying({ title, name, url: data.signedUrl });
+    try {
+      const url = await sharedFileUrl(BUCKET, `${FOLDER}/${name}`);
+      void remember(true);
+      lastSaved.current = 0;
+      setPlaying({ title, name, url });
+    } catch { toast.error('Could not open this audiobook'); }
+    finally { setOpening(''); }
   };
   const shown = (books.data ?? []).filter(b => b.title.toLowerCase().includes(search.trim().toLowerCase()));
   return <section aria-label="Audiobooks" className="space-y-4">

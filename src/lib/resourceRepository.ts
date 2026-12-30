@@ -1,3 +1,4 @@
+import { sharedFileUrl } from './sharedFileAccess';
 import { supabase } from '@/integrations/supabase/client';
 
 export type ResourceKind = 'document' | 'image' | 'video' | 'audio' | 'slides' | 'spreadsheet' | 'pdf' | 'other';
@@ -167,10 +168,9 @@ export async function getResourceUrl(
   const hit = urlCache.get(key);
   if (hit && hit.expires > Date.now()) return hit.url;
 
-  const { data } = await supabase.storage.from(item.bucket).createSignedUrl(item.storage_path, 60 * 60);
-  if (!data?.signedUrl) return null;
-  urlCache.set(key, { url: data.signedUrl, expires: Date.now() + 50 * 60 * 1000 });
-  return data.signedUrl;
+  const url = await sharedFileUrl(item.bucket, item.storage_path);
+  urlCache.set(key, { url, expires: Date.now() + 10 * 60 * 1000 });
+  return url;
 }
 
 export async function deleteResource(item: RepositoryItem): Promise<void> {
@@ -245,8 +245,10 @@ export function groupByFolder(items: RepositoryItem[]): Record<string, Repositor
 
 /** Pulls a stored resource back down as a real File so any tool can consume it. */
 export async function downloadAsFile(item: RepositoryItem): Promise<File> {
-  const { data, error } = await supabase.storage.from(item.bucket).download(item.storage_path);
-  if (error || !data) throw new Error(error?.message || 'Could not open that file');
+  const url = await sharedFileUrl(item.bucket, item.storage_path);
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Could not open that file');
+  const data = await response.blob();
   return new File([data], item.title || item.storage_path.split('/').pop() || 'file', {
     type: item.mime_type || data.type || 'application/octet-stream',
   });

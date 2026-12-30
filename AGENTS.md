@@ -27,3 +27,5 @@
 - Source-first creation reuses owner-scoped tagged notes for resumable creation sessions and grouped Lesson Sets, private study-resource originals, the existing Study Set engine and authenticated lesson invoker; local extraction and existing-question selection avoid duplicate inference and parallel content stores.
 - Manual class-register learners are separate from authenticated profiles; only enrolled accounts may be linked, and daily register corrections retain an audit trail so teacher-entered names never impersonate accounts.
 - School timetable periods, lessons and substitutions are school-owner-managed records with database-enforced clash rules; teachers and learners read only their own week through a caller-scoped function, so staff names and cover notes never leak across schools or classes.
+
+- Shared upload, library and audiobook reads use the authenticated shared-file-access function; signing checks the file-folder owner’s sharing record, while direct storage reads stay owner-scoped to prevent forged catalogue entries from exposing private files.

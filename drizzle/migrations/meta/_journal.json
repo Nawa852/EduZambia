@@ -141,6 +141,13 @@
       "when": 1798620197488,
       "tag": "0019_tighten_open_read_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798622302460,
+      "tag": "0020_shared_files_owner_scoped",
+      "breakpoints": true
     }
   ]
 }
