@@ -80,9 +80,13 @@
 ## Class assignments and school screens
 - [x] Assign a Study Set to a class (due date, instructions); enrolled learners are notified, start a private copy from Home, and mastery/quiz progress reports to the class teacher, who can view per-learner progress and remove the assignment. Verified with temporary teacher/learner/owner accounts: access rules by API (unenrolled, other-role and bad-number writes denied) and phone UI for assign, start, rate a card and teacher progress. Review's three high findings fixed.
 - [x] School side: Classes overview with today's register, attendance report by date range, and school calendar (owner-only add/read) verified signed in at phone size; home tiles and menu links added.
-- [ ] School timetable (periods, rooms, substitutions, conflicts) — not started.
+- [x] School timetable — see the section below.
 - [ ] Teachers and learners cannot yet see the school calendar; assigning to individual learners and editing an assignment after sending are not built. `get_class_roster` still lists inactive enrolments in progress totals.
 
 ## Teacher Home: start list, term dates, classes and subjects
 - [x] From the uploaded screenshots, in Synapse styling: "Start here" five-step list ticked from real records (hideable), term countdown from teacher-entered dates, "My latest work", and a classes-and-subjects setup (grade, stream, class teacher, subjects from checked syllabus lists or typed, departments headed). Saved in a private tagged note. Phone check passed: save class, department, term dates, reload, hide list; 3 rule tests pass.
 - [ ] Saved classes and subjects do not yet prefill the lesson-plan, scheme or timetable forms; "Print a lesson plan" is ticked when the teacher opens a plan from that step, since printing itself cannot be detected.
+
+## School timetable
+- [x] School owner: Timetable screen with School day (periods and breaks, no overlaps), Lessons (subject, teacher, room per class, day and period; teacher, room and class double-bookings refused) and Cover (cover teacher, different room or cancelled lesson for one date, with a note; busy teachers and rooms refused; affected teachers and learners notified). Teachers and learners see their own week on Home with changes applied, and teachers also inside their Timetable tool. Verified with temporary owner/teacher/learner accounts: rules and access by API, screens at phone size; 5 rule tests pass.
+- [ ] Not built: printing or exporting the timetable, a whole-school grid on one screen, editing a saved change (remove and add again), the teacher's own private timetable is still separate from the school one, and parents do not see their child's timetable.

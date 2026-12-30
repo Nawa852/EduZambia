@@ -127,6 +127,13 @@
       "when": 1798618992805,
       "tag": "0017_school_calendar_access",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798619701383,
+      "tag": "0018_school_timetable",
+      "breakpoints": true
     }
   ]
 }

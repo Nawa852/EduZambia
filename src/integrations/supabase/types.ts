@@ -4938,6 +4938,162 @@ export type Database = {
           },
         ]
       }
+      school_periods: {
+        Row: {
+          created_at: string
+          end_time: string
+          id: string
+          is_break: boolean
+          label: string
+          school_id: string
+          start_time: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          end_time: string
+          id?: string
+          is_break?: boolean
+          label: string
+          school_id: string
+          start_time: string
+        }
+        Update: {
+          created_at?: string
+          end_time?: string
+          id?: string
+          is_break?: boolean
+          label?: string
+          school_id?: string
+          start_time?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_periods_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_substitutions: {
+        Row: {
+          cancelled: boolean
+          created_at: string
+          created_by: string
+          id: string
+          lesson_date: string
+          note: string
+          room: string
+          school_id: string
+          slot_id: string
+          substitute_teacher_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cancelled?: boolean
+          created_at?: string
+          created_by: string
+          id?: string
+          lesson_date: string
+          note?: string
+          room?: string
+          school_id: string
+          slot_id: string
+          substitute_teacher_id?: string | null
+        }
+        Update: {
+          cancelled?: boolean
+          created_at?: string
+          created_by?: string
+          id?: string
+          lesson_date?: string
+          note?: string
+          room?: string
+          school_id?: string
+          slot_id?: string
+          substitute_teacher_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_substitutions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_substitutions_slot_id_fkey"
+            columns: ["slot_id"]
+            isOneToOne: false
+            referencedRelation: "school_timetable_slots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_timetable_slots: {
+        Row: {
+          class_id: string
+          created_at: string
+          day_of_week: number
+          id: string
+          period_id: string
+          room: string
+          school_id: string
+          subject: string
+          teacher_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          class_id: string
+          created_at?: string
+          day_of_week: number
+          id?: string
+          period_id: string
+          room?: string
+          school_id: string
+          subject: string
+          teacher_id: string
+          updated_at?: string
+        }
+        Update: {
+          class_id?: string
+          created_at?: string
+          day_of_week?: number
+          id?: string
+          period_id?: string
+          room?: string
+          school_id?: string
+          subject?: string
+          teacher_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_timetable_slots_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_timetable_slots_period_id_fkey"
+            columns: ["period_id"]
+            isOneToOne: false
+            referencedRelation: "school_periods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_timetable_slots_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       schools: {
         Row: {
           address: string | null
@@ -6815,6 +6971,10 @@ export type Database = {
         Args: { _school_id: string; _user_id: string }
         Returns: boolean
       }
+      is_school_staff: {
+        Args: { _school_id: string; _user_id: string }
+        Returns: boolean
+      }
       join_class_with_code: { Args: { _code: string }; Returns: string }
       join_school_with_code: { Args: { _code: string }; Returns: string }
       mark_parent_update_read: { Args: { _id: string }; Returns: undefined }
@@ -6826,6 +6986,24 @@ export type Database = {
           source_queue: string
         }
         Returns: number
+      }
+      my_school_timetable: {
+        Args: { _week_start: string }
+        Returns: {
+          change: string
+          class_name: string
+          cover_name: string
+          end_time: string
+          lesson_date: string
+          mine: string
+          note: string
+          period_label: string
+          room: string
+          slot_id: string
+          start_time: string
+          subject: string
+          teacher_name: string
+        }[]
       }
       owns_study_assignment: { Args: { _id: string }; Returns: boolean }
       read_email_batch: {
@@ -6883,6 +7061,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      school_timetable_setup: { Args: { _school_id: string }; Returns: Json }
       school_workspace_roster: {
         Args: { _offset?: number; _school_id: string }
         Returns: {

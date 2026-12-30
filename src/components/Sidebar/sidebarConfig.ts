@@ -4,7 +4,7 @@ import {
   MessageSquare, Target, ClipboardCheck, Building2,
   Bell, Shield, PieChart,
   Briefcase, Heart, Wrench, Sparkles,
-  Layers, Timer, Award,
+  Layers, Timer, Award, Clock,
   Microscope, Bot, LayoutGrid, Home, Zap, Rocket, Monitor,
   DollarSign, Flag, Lock, Search, Bookmark, Code,
   type LucideIcon
@@ -56,6 +56,7 @@ export function getNavigationByRole(role: string): NavGroup[] {
     {title:'School',url:'/dashboard?view=settings',icon:Building2},
     {title:'Classes',url:'/dashboard?view=classes',icon:BookOpen},
     {title:'Attendance',url:'/dashboard?view=attendance',icon:ClipboardCheck},
+    {title:'Timetable',url:'/dashboard?view=timetable',icon:Clock},
     {title:'Calendar',url:'/dashboard?view=calendar',icon:Calendar},
   ]},{label:'School tools',items:institutionNavigation.flatMap(g=>g.items).filter(i=>i.url!=='/dashboard')}];
   if (role === 'teacher') return [{label:'Workspace',items:[
