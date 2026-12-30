@@ -66,7 +66,7 @@ const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '', initia
         if(idRef.current)await updateNote(idRef.current,patch);else { const note=await createNote(patch);setId(note.id);created=true; }
       } while (again.current);
       const done = latest.current!;
-      if (done.assignmentId) { const { error } = await supabase.from('study_set_assignment_progress').upsert({ assignment_id: done.assignmentId, note_id: idRef.current ?? null, ...assignmentProgress(done), updated_at: new Date().toISOString() }, { onConflict: 'assignment_id,student_id' }); if (error) throw new Error('Saved on your device, but your teacher’s progress view could not be updated.'); }
+      if (done.assignmentId) { const { error } = await supabase.from('study_set_assignment_progress').upsert({ assignment_id: done.assignmentId, note_id: idRef.current ?? null, ...assignmentProgress(done), updated_at: new Date().toISOString() }, { onConflict: 'assignment_id,student_id' }); if (error && ['23503','42501'].includes(error.code)) { const rest = { ...done }; delete rest.assignmentId; setStudySet(rest); } else if (error) throw new Error('Saved, but your teacher’s progress view could not be updated.'); }
       if (!silent) toast.success('Study set saved');
       if (!silent || created) onSaved?.();
     }catch(e){toast.error(e instanceof Error?e.message:'Could not save study set');}finally{busy.current=false;setSaving(false);}

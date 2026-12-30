@@ -78,5 +78,7 @@
 - [ ] The rest of the master specification stays open as listed above (ClassCheck, term reports, set sharing, more question types, archive and curriculum ingestion, YouTube key).
 
 ## Class assignments and school screens
-- [ ] Assign a Study Set to a class; learners get a copy and their progress reports back to the teacher. Built; needs a signed-in teacher/learner walkthrough.
-- [ ] School side — user asked for all four: Classes overview (built), attendance reports, school calendar, school timetable (periods, rooms, substitutions).
+- [x] Assign a Study Set to a class (due date, instructions); enrolled learners are notified, start a private copy from Home, and mastery/quiz progress reports to the class teacher, who can view per-learner progress and remove the assignment. Verified with temporary teacher/learner/owner accounts: access rules by API (unenrolled, other-role and bad-number writes denied) and phone UI for assign, start, rate a card and teacher progress. Review's three high findings fixed.
+- [x] School side: Classes overview with today's register, attendance report by date range, and school calendar (owner-only add/read) verified signed in at phone size; home tiles and menu links added.
+- [ ] School timetable (periods, rooms, substitutions, conflicts) — not started.
+- [ ] Teachers and learners cannot yet see the school calendar; assigning to individual learners and editing an assignment after sending are not built. `get_class_roster` still lists inactive enrolments in progress totals.

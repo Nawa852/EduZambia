@@ -1,0 +1,4 @@
+DROP POLICY "View school events" ON public.school_events;
+CREATE POLICY "View school events" ON public.school_events FOR SELECT USING (school_id IS NULL OR EXISTS (SELECT 1 FROM public.schools s WHERE s.id = school_id AND s.owner_id = (select auth.uid())));
+DROP POLICY "Users can update school events" ON public.school_events;
+CREATE POLICY "Users can update school events" ON public.school_events FOR UPDATE USING (created_by = (select auth.uid())) WITH CHECK (created_by = (select auth.uid()) AND (school_id IS NULL OR EXISTS (SELECT 1 FROM public.schools s WHERE s.id = school_id AND s.owner_id = (select auth.uid()))));
