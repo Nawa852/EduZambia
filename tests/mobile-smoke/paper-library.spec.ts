@@ -39,3 +39,12 @@ test('creation preferences are only sent when the learner set them', () => {
   expect(studyPreferences('Standard', '', '', '')).toBe('');
   expect(studyPreferences('Challenging', '', '2027-03-01', '')).toContain('2027-03-01');
 });
+
+test('audiobooks resume where the listener stopped, but restart when barely begun or finished', async () => {
+  const { resumeAt, listenedPercent } = await import('../../src/lib/simulationQuiz');
+  expect(resumeAt(125.7, 5880)).toBe(125);
+  expect(resumeAt(3, 5880)).toBe(0);
+  expect(resumeAt(5875, 5880)).toBe(0);
+  expect(listenedPercent(1470, 5880)).toBe(25);
+  expect(listenedPercent(10, 0)).toBe(0);
+});

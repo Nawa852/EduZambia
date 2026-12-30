@@ -71,3 +71,8 @@
 ## Study Set creation and learning refresh
 - [x] Creation: optional difficulty, objectives, exam date and goal; visible building steps; a generated set saves itself. Learning: Overview with mastery bars and mode tiles, review-what-I-don't-know and shuffle decks, deck-finished summary, quiz missed-question review and retry, full editing of title, notes, cards and quiz questions, persistent plan ticks, automatic saving of progress and edits. Live phone check: generate → autosave → rate card → review deck → rename → quiz → reload passed; 8 rule tests pass.
 - [ ] Still not in Study Sets: several sources in one set, website/video-link/audio sources, true/false and structured question types, podcast-style audio, sharing or assigning a set to a class. These need further work; no full specification parity claimed.
+
+## Audiobook player and quick register
+- [x] Audiobooks: playback speed, 15-second skip, and a private saved listening position per signed-in user with "% listened" in the list. Rule tests pass; not rechecked in a signed-in browser.
+- [x] Register: "Mark everyone else present" fills only learners with no saved or pending mark. Rule test passes; not rechecked in a signed-in browser.
+- [ ] The rest of the master specification stays open as listed above (ClassCheck, term reports, set sharing, more question types, archive and curriculum ingestion, YouTube key).

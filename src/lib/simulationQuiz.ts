@@ -58,3 +58,14 @@ export function uniqueAudiobooks<T extends { name: string }>(files: T[]) {
   for (const f of files) if (/\.(mp3|m4a|m4b|wav|ogg|aac)$/i.test(f.name) && !seen.has(audiobookTitle(f.name))) seen.set(audiobookTitle(f.name), f);
   return [...seen.entries()].map(([title, file]) => ({ title, file })).sort((a, b) => a.title.localeCompare(b.title));
 }
+
+/** Where to continue an audiobook: the saved second, or the start when barely begun or within 10s of the end. */
+export function resumeAt(position: number, duration: number): number {
+  if (!Number.isFinite(position) || position < 5) return 0;
+  if (Number.isFinite(duration) && duration > 0 && position >= duration - 10) return 0;
+  return Math.floor(position);
+}
+export function listenedPercent(position: number, duration: number): number {
+  if (!Number.isFinite(duration) || duration <= 0 || !Number.isFinite(position)) return 0;
+  return Math.max(0, Math.min(100, Math.round(position / duration * 100)));
+}
