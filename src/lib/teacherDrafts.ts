@@ -16,8 +16,8 @@ export function parseSchemeDraft(text: string) {
 export const lessonDraftSchema = z.object({
   topic: z.string().min(1), subTopic: z.string(), specificOutcomes: z.array(z.string().min(1)).length(4),
   rationale: z.string(), prerequisiteKnowledge: z.string(), teachingAids: z.string(),
-  activities: z.array(z.object({ phase: z.string(), teacherActivity: z.string().min(1), pupilsActivity: z.string().min(1) })).length(5),
-  conclusion: z.string(), evaluation: z.string(),
+  activities: z.array(z.object({ phase: z.string(), teacherActivity: z.string().min(1), pupilsActivity: z.string().min(1), method: z.string().optional() })).length(5),
+  conclusion: z.string(), evaluation: z.string(), homework: z.string().optional(),
 });
 
 export function parseLessonDraft(text: string) {

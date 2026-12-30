@@ -23,7 +23,9 @@ import { invokeLessonGenerator } from '@/lib/lessonGeneration';
 import { createNote } from '@/lib/notesWorkspace';
 import { groundSchemeWeek } from '@/lib/curriculumGrounding';
 import { manualTeacherSource, sourceText, type TeacherSource } from '@/lib/teacherWorkspace';
-import { printWorkspaceElement } from '@/lib/printWorkspace';
+import { printHtml } from '@/lib/printDocument';
+import { schemeColumns, schemeHtml } from '@/lib/documentFormats';
+import crest from '@/assets/zambia-coat-of-arms.png.asset.json';
 import { useProfile } from '@/hooks/useProfile';
 import {
   autoSchemePlans, emptySchemePlans, schemePlanReady, schemePlanSelection,
@@ -54,18 +56,6 @@ interface SchemeOfWork {
   weeks: Week[];
 }
 
-const COLS: { key: keyof Week; label: string; width: string }[] = [
-  { key: 'wk', label: 'WEEK', width: 'w-[4%]' },
-  { key: 'topic', label: 'TOPIC', width: 'w-[10%]' },
-  { key: 'subTopic', label: 'SUB TOPIC', width: 'w-[11%]' },
-  { key: 'specificOutcomes', label: 'SPECIFIC OUTCOMES', width: 'w-[16%]' },
-  { key: 'content', label: 'KNOWLEDGE', width: 'w-[13%]' },
-  { key: 'skills', label: 'SKILL', width: 'w-[11%]' },
-  { key: 'values', label: 'VALUES', width: 'w-[10%]' },
-  { key: 'methods', label: 'TL/ METHODS', width: 'w-[10%]' },
-  { key: 'materials', label: 'TL/ MATERIALS', width: 'w-[9%]' },
-  { key: 'references', label: 'REFERENCE', width: 'w-[6%]' },
-];
 
 const blankWeek = (wk: number): Week => ({
   wk, topic: '', subTopic: '', specificOutcomes: '', content: '', skills: '', values: '', methods: '', materials: '', references: '',
@@ -107,9 +97,9 @@ function buildDocx(s: SchemeOfWork, identity: SchemeIdentity): Document {
     width: { size: 15400, type: WidthType.DXA },
     rows: schoolRows.map(row => new TableRow({ children: row.map((value, index) => docCell(value || '—', index % 2 === 0)) })),
   });
-  const header = new TableRow({ tableHeader: true, children: COLS.map(column => docCell(column.label, true)) });
+  const header = new TableRow({ tableHeader: true, children: schemeColumns(identity.curriculum).map(column => docCell(column.label, true)) });
   const rows = s.weeks.map(week => new TableRow({
-    children: COLS.map(column => docCell(String(week[column.key] ?? ''))),
+    children: schemeColumns(identity.curriculum).map(column => docCell(String(week[column.key] ?? ''))),
   }));
   const table = new Table({
     width: { size: 15400, type: WidthType.DXA },
@@ -214,7 +204,7 @@ const SchemeOfWorkPage: React.FC = () => {
     setLoading(true);
     try {
       const assignments = plans.map(plan => ({ plan, selection: schemePlanSelection(plan, syl.topics, syl.competences) }));
-      const sys = `Create a Zambian teacher's scheme of work. Return ONLY a JSON object {"weeks":[{"wk":1,"topic":"","subTopic":"","specificOutcomes":"","content":"","skills":"","values":"","methods":"","materials":"","references":""}]} with exactly 13 ordered weeks. Follow the teacher's week assignments exactly; never move, substitute or add topics or outcomes. For Test or Break weeks put only the supplied event in topic and leave all other teaching fields blank. For Teaching and Revision weeks expand knowledge, skills, values, teaching/learning methods and materials with realistic low-resource Zambian activities. Use bullet points inside cells where helpful. Cite only teacher-listed references or supplied syllabus evidence. Week assignments: ${JSON.stringify(assignments.map(({ plan, selection }) => ({ week: plan.wk, kind: plan.kind, event: plan.eventLabel, topic: selection.topic, selectedOutcomes: selection.competences })))}. Teacher-listed references: ${references}. Classes: ${classes}. Curriculum source: ${JSON.stringify(syl.subject)}`;
+      const sys = `Create a Zambian teacher's scheme of work. Return ONLY a JSON object {"weeks":[{"wk":1,"topic":"","subTopic":"","specificOutcomes":"","content":"","skills":"","values":"","methods":"","materials":"","references":""}]} with exactly 13 ordered weeks. Follow the teacher's week assignments exactly; never move, substitute or add topics or outcomes. For Test or Break weeks put only the supplied event in topic and leave all other teaching fields blank. For Teaching and Revision weeks expand knowledge, skills, values, teaching/learning methods and materials with realistic low-resource Zambian activities. Use bullet points inside cells where helpful. Cite only teacher-listed references or supplied syllabus evidence. Week assignments: ${JSON.stringify(assignments.map(({ plan, selection }) => ({ week: plan.wk, kind: plan.kind, event: plan.eventLabel, topic: selection.topic, selectedOutcomes: selection.competences })))}. Teacher-listed references: ${references}. Classes: ${classes}. Curriculum source: ${JSON.stringify(syl.subject)}. ${/cbc|competenc/i.test(framework || syl.subject.framework || '') ? 'This is a competence-based (CBC) scheme: put the learning activities in "content" as short lines that each start with an -ing verb, put the expected standard for the competence in "skills" as one short statement, and leave "values" as an empty string.' : ''}`;
       const { data, error } = await invokeLessonGenerator(supabase, {
         subject: syl.subject.name, grade: gradeLabel(syl.grade), topic: `Term ${s.term} scheme of work`, duration: '13 weeks', systemOverride: sys, jsonOnly: true,
       });
@@ -250,6 +240,8 @@ const SchemeOfWorkPage: React.FC = () => {
     teacher: profile?.full_name || '', province: profile?.province || '', classes,
     curriculum: framework || syl?.subject?.framework || '',
   };
+
+  const cols = schemeColumns(identity.curriculum);
 
   const exportDocx = async () => {
     try {
@@ -312,7 +304,7 @@ const SchemeOfWorkPage: React.FC = () => {
     {reviewing && <div className="print:hidden flex flex-wrap items-center gap-2">
       <span className="mr-auto text-sm font-medium">Draft · {s.subject || 'Scheme of work'} · 13 weeks</span>
       <Button variant="outline" disabled={loading} onClick={saveToWorkspace}><Save className="h-4 w-4" />Save</Button>
-      <Button variant="outline" onClick={() => printWorkspaceElement(printRef.current, { landscape: true })} className="gap-2"><Printer className="h-4 w-4" />Print / PDF</Button>
+      <Button variant="outline" onClick={() => void printHtml(schemeHtml({ subject: s.subject, grade: s.grade, term: s.term, year: s.year, curriculum: identity.curriculum, school: identity.school, province: identity.province, district: s.district, classes, teacher: identity.teacher, tsNo: s.tsNo, weeks: s.weeks, crest: new URL(crest.url, window.location.origin).href }))} className="gap-2"><Printer className="h-4 w-4" />Print / PDF</Button>
       <Button onClick={exportDocx} className="gap-2"><Download className="h-4 w-4" />Export .docx</Button>
     </div>}
 
@@ -329,8 +321,8 @@ const SchemeOfWorkPage: React.FC = () => {
           <div className="mb-4 grid grid-cols-2 gap-6 text-sm"><p><strong>Prepared by Class Teacher:</strong> ____________________ &nbsp; <strong>Date:</strong> ____________</p><p><strong>Checked by H.O.D.:</strong> ____________________ &nbsp; <strong>Date:</strong> ____________</p></div>
           <h3 className="mb-3 text-center font-bold uppercase underline">Grade {s.grade} {s.subject} Term {s.term}</h3>
           <table className="w-full border-collapse border border-foreground text-xs">
-            <thead><tr className="bg-muted/30">{COLS.slice(0, 4).map(column => <th key={column.key} rowSpan={2} className={`border border-foreground p-1.5 ${column.width} text-center`}>{column.label}</th>)}<th colSpan={3} className="border border-foreground p-1.5 text-center">CONTENT</th>{COLS.slice(7).map(column => <th key={column.key} rowSpan={2} className={`border border-foreground p-1.5 ${column.width} text-center`}>{column.label}</th>)}</tr><tr className="bg-muted/30">{COLS.slice(4, 7).map(column => <th key={column.key} className={`border border-foreground p-1.5 ${column.width} text-center`}>{column.label}</th>)}</tr></thead>
-            <tbody>{s.weeks.map((week, index) => <tr key={index}>{COLS.map(column => <td key={column.key} className="border border-foreground p-1 align-top">{column.key === 'wk' ? <div className="text-center font-bold">{week.wk}</div> : <textarea aria-label={`Week ${week.wk} ${column.label}`} className={inputCls} rows={3} value={String(week[column.key] ?? '')} onChange={event => setWeek(index, column.key, event.target.value)} />}</td>)}</tr>)}</tbody>
+            <thead><tr className="bg-muted/30">{cols.map(column => <th key={column.key} style={{ width: `${column.width}%` }} className="border border-foreground p-1.5 text-center">{column.label}</th>)}</tr></thead>
+            <tbody>{s.weeks.map((week, index) => <tr key={index}>{cols.map(column => <td key={column.key} className="border border-foreground p-1 align-top">{column.key === 'wk' ? <div className="text-center font-bold">{week.wk}</div> : <textarea aria-label={`Week ${week.wk} ${column.label}`} className={inputCls} rows={3} value={String(week[column.key] ?? '')} onChange={event => setWeek(index, column.key, event.target.value)} />}</td>)}</tr>)}</tbody>
           </table>
         </CardContent>
       </Card>
