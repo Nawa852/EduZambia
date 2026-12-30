@@ -67,3 +67,7 @@
 - [x] All seven 3D apps have a step-by-step guided tour (focused part, others dimmed) and a scored quiz mixing multiple choice with tap-the-model questions, with Skip when 3D is unavailable. Phone check passed: atlas tour, quiz verdicts, Earth tap answer, Atom/DNA/Earth tours.
 - [x] Resources → Audiobooks lists the 18 distinct stored Silozi recordings (duplicates and second formats hidden) for signed-in users and plays them in-app; Kizebonwa loaded with a 98-minute duration.
 - [ ] Explore videos still blocked: Google refuses the saved YouTube key. Exact Studley models and study-set parity are not claimed.
+
+## Study Set creation and learning refresh
+- [x] Creation: optional difficulty, objectives, exam date and goal; visible building steps; a generated set saves itself. Learning: Overview with mastery bars and mode tiles, review-what-I-don't-know and shuffle decks, deck-finished summary, quiz missed-question review and retry, full editing of title, notes, cards and quiz questions, persistent plan ticks, automatic saving of progress and edits. Live phone check: generate → autosave → rate card → review deck → rename → quiz → reload passed; 8 rule tests pass.
+- [ ] Still not in Study Sets: several sources in one set, website/video-link/audio sources, true/false and structured question types, podcast-style audio, sharing or assigning a set to a class. These need further work; no full specification parity claimed.

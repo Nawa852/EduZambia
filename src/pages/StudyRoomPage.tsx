@@ -15,7 +15,7 @@ import {
 import ResourcePicker from '@/components/Resources/ResourcePicker';
 import { downloadAsFile } from '@/lib/resourceRepository';
 import { createNote, updateNote } from '@/lib/notesWorkspace';
-import { parseStudyPack, serializeStudySet, type SavedStudySet } from '@/lib/studySets';
+import { parseStudyPack, serializeStudySet, studyPreferences, type SavedStudySet } from '@/lib/studySets';
 import StudySetViewer from '@/components/Workspace/StudySetViewer';
 import { CurriculumPicker, type CurriculumSelection } from '@/components/Curriculum/CurriculumPicker';
 import { curriculumSourceText, studyCurriculumContext } from '@/lib/curriculumGrounding';
@@ -42,14 +42,31 @@ const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '', initia
   const [studySet, setStudySet] = useState<SavedStudySet | null>(initialSet || null);
   const [savedId, setSavedId] = useState(noteId);
   const [saving, setSaving] = useState(false);
-  const saveSet = async () => {
-    if(!studySet || saving)return;
-    setSaving(true);
+  const latest = useRef(studySet); latest.current = studySet;
+  const idRef = useRef(noteId);
+  const busy = useRef(false), again = useRef(false);
+  const [difficulty, setDifficulty] = useState('Standard');
+  const [objectives, setObjectives] = useState('');
+  const [examDate, setExamDate] = useState('');
+  const [goal, setGoal] = useState('');
+  const [step, setStep] = useState(0);
+  useEffect(() => { if (!loading) { setStep(0); return; } const timer = setInterval(() => setStep(n => Math.min(n + 1, 3)), 6000); return () => clearInterval(timer); }, [loading]);
+  const setId = (id?: string) => { idRef.current = id; setSavedId(id); };
+  // Saves never overlap: a change made while a save is running is written straight after it.
+  const saveSet = async (silent = false) => {
+    if (!latest.current) return;
+    if (busy.current) { again.current = true; return; }
+    busy.current = true; setSaving(true);
     try {
-      const patch={title:studySet.pack.title,content:serializeStudySet(studySet),tags:['study-set',studySet.pack.subject],icon:'📚'};
-      if(savedId)await updateNote(savedId,patch);else { const note=await createNote(patch);setSavedId(note.id); }
-      toast.success('Study set saved');onSaved?.();
-    }catch(e){toast.error(e instanceof Error?e.message:'Could not save study set');}finally{setSaving(false);}
+      let created = false;
+      do {
+        again.current = false; const set = latest.current!;
+        const patch={title:set.pack.title,content:serializeStudySet(set),tags:['study-set',set.pack.subject],icon:'📚'};
+        if(idRef.current)await updateNote(idRef.current,patch);else { const note=await createNote(patch);setId(note.id);created=true; }
+      } while (again.current);
+      if (!silent) toast.success('Study set saved');
+      if (!silent || created) onSaved?.();
+    }catch(e){toast.error(e instanceof Error?e.message:'Could not save study set');}finally{busy.current=false;setSaving(false);}
   };
   const [pickerOpen, setPickerOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -75,7 +92,7 @@ const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '', initia
     setLoading(true);
     try {
       const context = studyCurriculumContext(curriculum);
-      const payload: any = { topic: topic.trim(), text: text.trim(), curriculum: context };
+      const payload: any = { topic: topic.trim(), text: [studyPreferences(difficulty, objectives, examDate, goal), text.trim()].filter(Boolean).join('\n\n'), curriculum: context };
       if (file) {
         payload.file = await fileToBase64(file);
         payload.filename = file.name;
@@ -87,8 +104,8 @@ const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '', initia
       const checked = parseStudyPack(data);
       const source = [curriculumSourceText(context), text.trim(), file ? `Source file: ${file.name}` : ''].filter(Boolean).join('\n\n') || topic.trim();
       const next: SavedStudySet = {version:1,kind:'study-set',pack:checked,source,recall:{}};
-      setStudySet(next);setSavedId(undefined);
-      toast.success('Your study pack is ready.');
+      setId(undefined);latest.current=next;setStudySet(next);
+      toast.success('Your study set is ready and saved.');void saveSet(true);
     } catch (e: any) {
       toast.error(e.message || 'Failed to generate.');
     } finally {
@@ -122,14 +139,15 @@ const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '', initia
             topic={topic} setTopic={setTopic}
             text={text} setText={setText}
             file={file} setFile={setFile}
-            loading={loading} onGenerate={generate}
+            loading={loading} onGenerate={generate} step={step}
+            prefs={{ difficulty, setDifficulty, objectives, setObjectives, examDate, setExamDate, goal, setGoal }}
             fileRef={fileRef}
             curriculum={curriculum} showCurriculum={showCurriculum} setShowCurriculum={setShowCurriculum}
             onCurriculumChange={(selection: CurriculumSelection) => { setCurriculum(selection); if (selection.topic) setTopic(`${selection.subject?.name || ''} — ${selection.topic.title}`); }}
             onOpenLibrary={() => setPickerOpen(true)}
           />
         ) : (
-          <StudySetViewer value={studySet} onChange={setStudySet} onSave={saveSet} saving={saving} onBack={() => {setStudySet(null);setSavedId(undefined);onSaved?.();}} />
+          <StudySetViewer value={studySet} onChange={setStudySet} onSave={saveSet} saving={saving} onBack={() => {setStudySet(null);setId(undefined);onSaved?.();}} />
         )}
 
         <ResourcePicker
@@ -144,7 +162,7 @@ const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '', initia
   );
 };
 
-const UploadPanel = ({ topic, setTopic, text, setText, file, setFile, loading, onGenerate, fileRef, onOpenLibrary, curriculum, showCurriculum, setShowCurriculum, onCurriculumChange }: any) => (
+const UploadPanel = ({ prefs, step, topic, setTopic, text, setText, file, setFile, loading, onGenerate, fileRef, onOpenLibrary, curriculum, showCurriculum, setShowCurriculum, onCurriculumChange }: any) => (
   <div className="space-y-4">
     <Card className="p-5 sm:p-6 rounded-[22px] border-border/50 shadow-sm space-y-5">
       <Button type="button" variant="outline" className="w-full rounded-xl h-11" onClick={() => setShowCurriculum(!showCurriculum)}>
@@ -192,9 +210,19 @@ const UploadPanel = ({ topic, setTopic, text, setText, file, setFile, loading, o
           className="rounded-xl resize-none" />
       </div>
 
-      <Button onClick={onGenerate} disabled={loading} size="lg" className="w-full rounded-xl h-12 text-[15px]">
-        {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Building your study pack…</>
-                 : <><Wand2 className="w-4 h-4 mr-2" /> Generate study pack</>}
+      <details className="rounded-2xl border border-border p-4">
+        <summary className="cursor-pointer text-sm font-medium">Difficulty, objectives and exam date (optional)</summary>
+        <div className="space-y-3 pt-4">
+          <div role="group" aria-label="Difficulty" className="grid grid-cols-3 gap-2">{['Easy', 'Standard', 'Challenging'].map(d => <Button key={d} type="button" variant="outline" aria-pressed={prefs.difficulty === d} className={`rounded-xl ${prefs.difficulty === d ? 'bg-secondary text-foreground' : 'text-muted-foreground'}`} onClick={() => prefs.setDifficulty(d)}>{d}</Button>)}</div>
+          <Textarea aria-label="Learning objectives" rows={2} value={prefs.objectives} onChange={e => prefs.setObjectives(e.target.value)} placeholder="What should you be able to do after studying this?" className="rounded-xl resize-none" />
+          <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-1.5"><label htmlFor="exam-date" className="text-[13px] font-medium text-muted-foreground">Exam date</label><Input id="exam-date" type="date" min={new Date().toISOString().slice(0, 10)} value={prefs.examDate} onChange={e => prefs.setExamDate(e.target.value)} className="rounded-xl h-11" /></div><div className="space-y-1.5"><label htmlFor="exam-goal" className="text-[13px] font-medium text-muted-foreground">Your goal</label><Input id="exam-goal" value={prefs.goal} onChange={e => prefs.setGoal(e.target.value)} placeholder="e.g. Score above 70%" className="rounded-xl h-11" /></div></div>
+        </div>
+      </details>
+
+      {loading && <ol role="status" aria-label="Building your study set" className="rounded-2xl border border-border p-4 space-y-2 text-sm">{['Reading your material', 'Writing notes and key points', 'Making flashcards', 'Building the quiz and study plan'].map((label, n) => <li key={label} className={`flex items-center gap-3 ${n > step ? 'text-muted-foreground' : ''}`}>{n < step ? <span aria-hidden="true" className="text-success">✓</span> : n === step ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : <span aria-hidden="true" className="w-4 text-center">·</span>}{label}</li>)}</ol>}
+      <Button onClick={() => onGenerate()} disabled={loading} size="lg" className="w-full rounded-xl h-12 text-[15px]">
+        {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Building your study set…</>
+                 : <><Wand2 className="w-4 h-4 mr-2" /> Generate study set</>}
       </Button>
     </Card>
 
