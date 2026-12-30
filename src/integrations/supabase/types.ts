@@ -6752,6 +6752,13 @@ export type Database = {
       }
       can_read_result_batch: { Args: { _batch_id: string }; Returns: boolean }
       can_study_assignment: { Args: { _id: string }; Returns: boolean }
+      contribution_vote_counts: {
+        Args: { _ids: string[] }
+        Returns: {
+          contribution_id: string
+          votes: number
+        }[]
+      }
       create_guardian_link_code: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -6815,6 +6822,15 @@ export type Database = {
           guardian_linked: boolean
           mastered_count: number
           student_id: string
+        }[]
+      }
+      get_feature_flags: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          allowed_roles: string[]
+          enabled: boolean
+          key: string
+          rollout_percentage: number
         }[]
       }
       get_guardian_link_contact: {

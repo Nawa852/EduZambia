@@ -73,19 +73,22 @@ export async function listContributions(opts: {
 
   const ids = rows.map(r => r.id);
   const userIds = [...new Set(rows.map(r => r.user_id))];
-  const [{ data: votes }, { data: profiles }, { data: session }] = await Promise.all([
-    supabase.from('contribution_votes').select('contribution_id,user_id').in('contribution_id', ids),
+  const [{ data: counts }, { data: profiles }, { data: session }] = await Promise.all([
+    supabase.rpc('contribution_vote_counts', { _ids: ids }),
     supabase.from('profiles').select('id,full_name,avatar_url').in('id', userIds),
     supabase.auth.getSession(),
   ]);
   const me = session?.session?.user?.id;
+  // Row-level rules return only the signed-in user's own votes here.
+  const { data: myVotes } = me ? await supabase.from('contribution_votes').select('contribution_id').eq('user_id', me).in('contribution_id', ids) : { data: [] };
+  const mine = new Set((myVotes ?? []).map(v => v.contribution_id));
   const profMap = new Map((profiles ?? []).map((p: any) => [p.id, p]));
 
   const enriched = rows.map(r => ({
     ...r,
     author: profMap.get(r.user_id) ?? null,
-    vote_count: (votes ?? []).filter((v: any) => v.contribution_id === r.id).length,
-    voted_by_me: (votes ?? []).some((v: any) => v.contribution_id === r.id && v.user_id === me),
+    vote_count: (counts ?? []).find(c => c.contribution_id === r.id)?.votes ?? 0,
+    voted_by_me: mine.has(r.id),
   }));
   if (opts.sort === 'top') enriched.sort((a, b) => (b.vote_count ?? 0) - (a.vote_count ?? 0));
   return enriched;

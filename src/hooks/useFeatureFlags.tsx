@@ -68,12 +68,10 @@ export const FeatureFlagProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const refresh = useCallback(async () => {
     try {
-      const { data } = await supabase
-        .from('feature_flags')
-        .select('key, description, enabled, rollout_percentage, allowed_roles');
+      const { data } = await supabase.rpc('get_feature_flags');
       const map: Record<string, FeatureFlag> = {};
       (data ?? []).forEach((f) => {
-        map[f.key] = f as FeatureFlag;
+        map[f.key] = { ...f, description: null } as FeatureFlag;
       });
       setFlags(map);
     } catch {
