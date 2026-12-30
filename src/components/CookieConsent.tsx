@@ -33,32 +33,15 @@ export const CookieConsent = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 50 }}
           transition={{ duration: 0.4 }}
-            className="fixed bottom-20 left-4 right-4 z-30 md:bottom-4 md:left-auto md:right-6 md:max-w-sm"
+            className="fixed bottom-24 inset-x-4 z-30 mx-auto max-w-sm lg:bottom-4"
         >
-          <div className="glass-card border border-border/30 rounded-2xl p-4 shadow-xl">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-primary/15 border border-primary/20 flex items-center justify-center shrink-0">
-                <Cookie className="w-4 h-4 text-primary" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground mb-1">Cookies & Privacy</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  We use cookies to enhance your Synapse experience and keep learning tools working smoothly.
-                </p>
-              </div>
-              <button onClick={dismiss} className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            {/* Auto-accept progress bar */}
-            <div className="mt-3 h-0.5 bg-secondary/40 rounded-full overflow-hidden">
-              <motion.div
-                initial={{ width: '100%' }}
-                animate={{ width: '0%' }}
-                transition={{ duration: 4, ease: 'linear' }}
-                className="h-full bg-primary/60 rounded-full"
-              />
-            </div>
+          <div className="relative overflow-hidden rounded-full border border-border/60 bg-card/95 backdrop-blur pl-4 pr-1.5 py-1.5 shadow-lg flex items-center gap-2">
+            <Cookie aria-hidden="true" className="w-4 h-4 text-primary shrink-0" />
+            <p className="flex-1 min-w-0 text-xs text-muted-foreground leading-snug">Cookies keep you signed in to Synapse.</p>
+            <button onClick={dismiss} aria-label="Dismiss cookie notice" className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <X className="w-4 h-4" />
+            </button>
+            <motion.div aria-hidden="true" initial={{ width: '100%' }} animate={{ width: '0%' }} transition={{ duration: 4, ease: 'linear' }} className="absolute bottom-0 left-0 h-0.5 bg-primary/60" />
           </div>
         </motion.div>
       )}

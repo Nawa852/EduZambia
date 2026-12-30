@@ -99,3 +99,9 @@
 - [x] Compared Nzelu's public feature list with Synapse (the signed-in dashboard could not be opened): lesson plans, schemes, forecasts, records of work, assessments, notes and activity sheets, results analysis with Excel/CSV/photo import, Term File, question bank and chat already exist.
 - [x] Teams: a teacher starts a team, colleagues join with a 6-character code, members share a snapshot of their own documents, and any member copies one into their own documents. Members-only access; API and phone checks passed with two teacher accounts and one outsider.
 - [ ] Not built: sharing straight from an open document, shared department schemes, mobile-money subscriptions, and anything visible only inside a signed-in Nzelu account.
+
+## Interface polish
+- [x] Sign-in, welcome and cookie notice tidied (brand gradient actions, compact notice that no longer covers the form).
+- [x] School and parent screens, first pass: compact tappable Home cards (four across on computers), setup card first for a new school, top menu no longer cut off on computers, search boxes only when there is something to search, softer empty states.
+- [ ] School and parent screens with real data (class lists, timetable grid, attendance tables, results, child page) were not reviewed in this pass.
+- [ ] Teacher and student screens polish — not started.

@@ -62,7 +62,7 @@ const SchoolSettingsPage: React.FC = () => {
     <div className="mx-auto max-w-3xl space-y-5">
       <Card className="rounded-3xl border-border/50 p-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/15"><Building2 className="h-5 w-5 text-primary" /></div>
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/15"><Building2 className="h-5 w-5 text-primary" /></div>
           <div>
             <h1 className="text-xl font-bold">School branding</h1>
             <p className="text-sm text-muted-foreground">Set it once — your logo and name appear on lesson plans, schemes, tests and reports.</p>

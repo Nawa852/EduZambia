@@ -45,14 +45,14 @@ export const TopNavbar = () => {
         {!focusedWorkspace && <SidebarTrigger className="hidden lg:flex shrink-0 -ml-1 text-muted-foreground hover:text-foreground transition-colors" />}
         
         {/* Mobile: Drawer trigger + Logo */}
-        <div className={`flex items-center gap-1.5 ${focusedWorkspace ? 'lg:flex-none lg:w-48' : 'lg:hidden'} flex-1 min-w-0`}>
+        <div className={`flex items-center gap-1.5 ${focusedWorkspace ? 'lg:flex-none lg:w-36' : 'lg:hidden'} flex-1 min-w-0`}>
           {!focusedWorkspace && <MobileSidebarDrawer />}
           <img src={eduMark} alt="Synapse" className="w-8 h-8 shrink-0 object-contain" />
           <span className="font-bold text-[15px] text-foreground truncate">Synapse</span>
         </div>
 
         {/* Desktop: Search center */}
-        {focusedWorkspace ? <div className="hidden lg:flex flex-1 justify-center"><div className="flex gap-1 rounded-full border border-border bg-secondary/60 p-1" role="navigation" aria-label="Workspace tabs">{getPrimaryNavigationByRole(role).map(item => <Button key={item.url} variant="ghost" aria-current={matchesNavItem(location.pathname,item,location.search) ? 'page' : undefined} onClick={() => navigate(item.url)} className={`h-9 rounded-full px-5 gap-2 ${matchesNavItem(location.pathname,item,location.search) ? 'bg-brand-gradient' : 'text-muted-foreground'}`}><item.icon className="h-4 w-4" />{item.title}</Button>)}</div></div> : <div className="hidden lg:flex flex-1 justify-center">
+        {focusedWorkspace ? <div className="hidden lg:flex flex-1 min-w-0 justify-center"><div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-border bg-secondary/60 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="navigation" aria-label="Workspace tabs">{getPrimaryNavigationByRole(role).map(item => <Button key={item.url} variant="ghost" aria-current={matchesNavItem(location.pathname,item,location.search) ? 'page' : undefined} onClick={() => navigate(item.url)} className={`h-9 shrink-0 rounded-full px-3 2xl:px-5 gap-2 ${matchesNavItem(location.pathname,item,location.search) ? 'bg-brand-gradient' : 'text-muted-foreground'}`}><item.icon className="h-4 w-4" />{item.title}</Button>)}</div></div> : <div className="hidden lg:flex flex-1 justify-center">
           <Button variant="ghost"
             onClick={openCommandPalette}
             className="flex items-center gap-3 h-9 w-full max-w-md px-4 rounded-xl bg-secondary/60 border border-border/50 text-muted-foreground hover:bg-secondary transition-colors text-sm cursor-pointer group"
