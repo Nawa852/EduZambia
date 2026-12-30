@@ -99,6 +99,13 @@
       "when": 1798612032453,
       "tag": "0013_parent_update_read_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798617663494,
+      "tag": "0014_audiobook_listening_access",
+      "breakpoints": true
     }
   ]
 }

@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { RotateCcw, Play, Pause, Layers, BookOpen } from 'lucide-react';
+import { RotateCcw, Play, Pause, Layers, BookOpen, ChevronLeft, ChevronRight, Compass } from 'lucide-react';
+import { quizCorrect, simulationQuiz } from '@/lib/simulationQuiz';
 
 export type SimulationKind = 'cell' | 'chemistry' | 'solar' | 'body' | 'atom' | 'dna' | 'earth';
 const content = {
@@ -24,9 +25,12 @@ export default function ExploreSimulation({ kind, onStudy }: { kind:SimulationKi
   const [playing,setPlaying]=useState(true);
   const [cut,setCut]=useState(false);
   const [selected,setSelected]=useState(0);
-  const [answer,setAnswer]=useState('');
-  const [checked,setChecked]=useState(false);
   const [failed,setFailed]=useState(false);
+  const [tour,setTour]=useState(false);
+  const [qi,setQi]=useState(0);
+  const [picked,setPicked]=useState<string|null>(null);
+  const [score,setScore]=useState(0);
+  const onPick=useRef<(part:number)=>void>(()=>{});
   const info=content[kind];
   useEffect(()=>{running.current=playing;},[playing]);
   useEffect(()=>{
@@ -83,21 +87,32 @@ export default function ExploreSimulation({ kind, onStudy }: { kind:SimulationKi
     }
     const resize=()=>{const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h);camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();};const observer=new ResizeObserver(resize);observer.observe(el);resize();
     const ray=new THREE.Raycaster();const pointer=new THREE.Vector2();
-    const pick=(event:PointerEvent)=>{const bounds=el.getBoundingClientRect();pointer.set((event.clientX-bounds.left)/bounds.width*2-1,-(event.clientY-bounds.top)/bounds.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(root.children).find(h=>typeof h.object.userData.part==='number');if(hit)setSelected(hit.object.userData.part);};el.addEventListener('pointerup',pick);
+    let downX=0,downY=0;const down=(event:PointerEvent)=>{downX=event.clientX;downY=event.clientY;};el.addEventListener('pointerdown',down);
+    const pick=(event:PointerEvent)=>{if(Math.hypot(event.clientX-downX,event.clientY-downY)>6)return;const bounds=el.getBoundingClientRect();pointer.set((event.clientX-bounds.left)/bounds.width*2-1,-(event.clientY-bounds.top)/bounds.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(root.children).find(h=>typeof h.object.userData.part==='number');if(hit){setSelected(hit.object.userData.part);onPick.current(hit.object.userData.part);}};el.addEventListener('pointerup',pick);
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;let id=0;let previous=performance.now();
     const frame=(now:number)=>{const dt=Math.min((now-previous)/1000,.04);previous=now;
       if(running.current&&!reduced){if(kind==='solar'||kind==='atom')movers.forEach(m=>{m.userData.angle+=dt*m.userData.speed;m.position.set(Math.cos(m.userData.angle)*m.userData.orbit,0,Math.sin(m.userData.angle)*m.userData.orbit);});else root.rotation.y+=dt*.18;if(heart){const beat=1+.08*Math.sin(now/170);heart.scale.set(beat,1.2*beat,.9*beat);}}
       if(kind==='cell')movers.forEach((m,i)=>{const a=i*Math.PI*2/7;m.position.x=Math.cos(a)*(1.5+spread.current);m.position.y=Math.sin(a)*(1.4+spread.current);});
       controls.update();renderer.render(scene,camera);id=requestAnimationFrame(frame);};id=requestAnimationFrame(frame);
-    return()=>{cancelAnimationFrame(id);observer.disconnect();el.removeEventListener('pointerup',pick);controls.dispose();root.traverse(obj=>{if(obj instanceof THREE.Mesh){obj.geometry.dispose();const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>m.dispose());}});renderer.dispose();renderer.domElement.remove();rootRef.current=null;};
+    return()=>{cancelAnimationFrame(id);observer.disconnect();el.removeEventListener('pointerup',pick);el.removeEventListener('pointerdown',down);controls.dispose();root.traverse(obj=>{if(obj instanceof THREE.Mesh){obj.geometry.dispose();const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>m.dispose());}});renderer.dispose();renderer.domElement.remove();rootRef.current=null;};
   },[kind,cut]);
-  useEffect(()=>{setSelected(0);setAnswer('');setChecked(false);},[kind]);
-  useEffect(()=>{rootRef.current?.traverse(obj=>{if(obj instanceof THREE.Mesh&&obj.material instanceof THREE.MeshStandardMaterial&&typeof obj.userData.part==='number')obj.material.emissive.setHex(obj.userData.part===selected?0x555555:0);});},[selected,kind,cut]);
+  useEffect(()=>{setSelected(0);setTour(false);setQi(0);setPicked(null);setScore(0);},[kind]);
+  useEffect(()=>{rootRef.current?.traverse(obj=>{if(obj instanceof THREE.Mesh&&obj.material instanceof THREE.MeshStandardMaterial&&typeof obj.userData.part==='number'){const m=obj.material;if(m.userData.base==null)m.userData.base=m.opacity;m.emissive.setHex(obj.userData.part===selected?0x555555:0);const dim=tour&&obj.userData.part!==selected;m.transparent=dim||m.userData.base<1;m.opacity=dim?Math.min(.18,m.userData.base):m.userData.base;m.needsUpdate=true;}});},[selected,kind,cut,tour]);
+  const quiz=simulationQuiz[kind];const item=quiz[qi];const finding=item?.find!=null&&picked===null;
+  const answerWith=(value:string)=>{if(!item||picked!==null)return;setPicked(value);if(quizCorrect(item,value))setScore(n=>n+1);};
+  onPick.current=part=>{if(finding&&!tour)answerWith(String(part));};
   return <div className="space-y-4"><header><h2 className="text-xl font-semibold">{info.title}</h2><p className="text-xs text-muted-foreground mt-1">{info.description}</p></header>
     <div className="relative"><div ref={host} className="simulation-surface w-full h-[min(55dvh,520px)] min-h-72 touch-none" aria-label={`${info.title} interactive 3D model`} />{failed&&<p role="alert" className="absolute inset-0 flex items-center justify-center">3D is unavailable on this device. The learning notes remain available below.</p>}<div className="absolute right-3 top-3 flex gap-2"><Button size="icon" variant="secondary" aria-label={playing?'Pause animation':'Play animation'} onClick={()=>setPlaying(!playing)}>{playing?<Pause className="h-4 w-4" />:<Play className="h-4 w-4" />}</Button><Button size="icon" variant="secondary" aria-label="Reset view" onClick={()=>controlsRef.current?.reset()}><RotateCcw className="h-4 w-4" /></Button>{(kind==='cell'||kind==='body')&&<Button size="icon" variant="secondary" aria-label={kind==='body'?'Hide skin':'Cut open cell'} aria-pressed={cut} onClick={()=>setCut(!cut)}><Layers className="h-4 w-4" /></Button>}</div></div>
     {kind==='cell'&&<div className="flex gap-4 items-center"><label className="text-sm shrink-0">Spread parts</label><Slider aria-label="Spread cell parts" min={0} max={1} step={.05} defaultValue={[0]} onValueChange={v=>{spread.current=v[0]||0;}} /></div>}
-    <div className="flex flex-wrap gap-2">{info.parts.map(([name],i)=><Button key={name} variant={selected===i?'secondary':'ghost'} onClick={()=>setSelected(i)}>{name}</Button>)}</div><p className="text-sm leading-relaxed">{info.parts[selected]?.[1]}</p>
-    <section className="border-t border-border pt-4 space-y-3"><h3 className="font-semibold">Check your understanding</h3><p className="text-sm">{info.question}</p><input className="w-full rounded-lg bg-background border border-input px-3 py-2 text-sm" aria-label="Simulation answer" value={answer} onChange={e=>{setAnswer(e.target.value);setChecked(false);}} /><Button variant="outline" onClick={()=>setChecked(true)} disabled={!answer.trim()}>Check</Button>{checked&&<p role="status" className="text-sm">{answer.trim().toLowerCase()===info.answer.toLowerCase()?'Correct':`Answer: ${info.answer}`}</p>}</section>
+    {tour?<section aria-label="Guided tour" className="home-card p-4 space-y-3"><p className="text-xs text-muted-foreground">Step {selected+1} of {info.parts.length}</p><h3 className="text-lg font-semibold">{info.parts[selected]?.[0]}</h3><p className="text-sm leading-relaxed">{info.parts[selected]?.[1]}</p><div className="h-1.5 rounded-full bg-muted overflow-hidden"><div className="h-full bg-primary" style={{width:`${(selected+1)/info.parts.length*100}%`}} /></div><div className="flex gap-2"><Button variant="outline" size="icon" aria-label="Previous step" disabled={!selected} onClick={()=>setSelected(selected-1)}><ChevronLeft className="h-4 w-4" /></Button>{selected<info.parts.length-1?<Button className="flex-1 gap-2" onClick={()=>setSelected(selected+1)}>Next<ChevronRight className="h-4 w-4" /></Button>:<Button className="flex-1" onClick={()=>{setTour(false);document.getElementById('simulation-quiz')?.scrollIntoView({behavior:'smooth'});}}>Finish and take the quiz</Button>}<Button variant="ghost" onClick={()=>setTour(false)}>Exit</Button></div></section>
+    :<><Button variant="outline" className="w-full gap-2 rounded-full" onClick={()=>{setSelected(0);setTour(true);}}><Compass className="h-4 w-4" />Start guided tour</Button>
+    {!finding&&<><div className="flex flex-wrap gap-2">{info.parts.map(([name],i)=><Button key={name} variant={selected===i?'secondary':'ghost'} onClick={()=>setSelected(i)}>{name}</Button>)}</div><p className="text-sm leading-relaxed">{info.parts[selected]?.[1]}</p></>}</>}
+    <section id="simulation-quiz" aria-label="Quiz" className="border-t border-border pt-4 space-y-3"><div className="flex items-center justify-between"><h3 className="font-semibold">Quiz</h3><span className="text-sm text-muted-foreground">{item?`Question ${qi+1} of ${quiz.length}`:`Score ${score}/${quiz.length}`}</span></div>
+      {item?<><p className="text-sm font-medium">{item.q}</p>
+        {item.find!=null?<p className="text-sm text-muted-foreground">{picked===null?(tour?'Exit the tour, then tap the model to answer.':'Tap the 3D model to answer.'):''}{picked===null&&<Button variant="link" className="h-auto p-0 ml-2" onClick={()=>answerWith('skip')}>Skip</Button>}</p>:<div className="grid gap-2 sm:grid-cols-2">{item.options!.map(o=><Button key={o} variant="outline" disabled={picked!==null} aria-pressed={picked===o} onClick={()=>answerWith(o)} className={`h-auto min-h-11 justify-start whitespace-normal text-left ${picked!==null&&o===item.answer?'border-success text-success':picked===o?'border-destructive text-destructive':''}`}>{o}</Button>)}</div>}
+        {picked!==null&&<><p role="status" className="text-sm font-medium">{quizCorrect(item,picked)?'Correct!':`Not quite — the answer is ${item.answer}.`}</p><Button onClick={()=>{setPicked(null);setQi(qi+1);}}>{qi<quiz.length-1?'Next question':'See my score'}</Button></>}</>
+      :<><p role="status" className="text-lg font-semibold">You scored {score} out of {quiz.length}.</p><p className="text-sm text-muted-foreground">{score===quiz.length?'Full marks — well done.':'Take the guided tour again, then retry.'}</p><Button variant="outline" onClick={()=>{setQi(0);setScore(0);setPicked(null);}}>Retry quiz</Button></>}
+    </section>
     <Button className="gap-2" onClick={()=>onStudy(`${info.title}\n${info.parts.map(([a,b])=>`${a}: ${b}`).join('\n')}`)}><BookOpen className="h-4 w-4" />Create study set</Button>
   </div>;
 }

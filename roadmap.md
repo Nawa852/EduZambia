@@ -62,3 +62,8 @@
 - [x] Human Body Atlas, Atom, DNA and Earth Layers 3D apps added beside Cell, Molecule and Solar System; atlas organ selection checked on a phone. Models are original simplified teaching models, not copies of Studley assets.
 - [ ] Explore videos on Home: search, subject chips, in-app player and "Study this video" are built, but Google rejects the saved YouTube key (403, YouTube Data API v3 not enabled or quota). Needs the user to enable the API or supply a working key; playback then needs checking. Study sets use the video title and description, not a transcript.
 - [ ] Grade 7/9 papers and reviewed answers for almost every paper are still missing; Answers tabs say so instead of showing invented answers.
+
+## Guided 3D apps and audiobooks
+- [x] All seven 3D apps have a step-by-step guided tour (focused part, others dimmed) and a scored quiz mixing multiple choice with tap-the-model questions, with Skip when 3D is unavailable. Phone check passed: atlas tour, quiz verdicts, Earth tap answer, Atom/DNA/Earth tours.
+- [x] Resources → Audiobooks lists the 18 distinct stored Silozi recordings (duplicates and second formats hidden) for signed-in users and plays them in-app; Kizebonwa loaded with a 98-minute duration.
+- [ ] Explore videos still blocked: Google refuses the saved YouTube key. Exact Studley models and study-set parity are not claimed.

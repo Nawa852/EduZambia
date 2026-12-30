@@ -1,0 +1,1 @@
+CREATE POLICY "Signed-in users listen to stored audiobooks" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'silozi-books');
