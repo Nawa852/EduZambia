@@ -8,3 +8,15 @@ export function markRestPresent<T extends { status: string; note: string }>(ids:
   for (const id of ids) if (!savedIds.includes(id) && !next[id]) next[id] = { status: 'present', note: '' };
   return next;
 }
+
+/** Share of marked attendance that was present or late; null when nothing was marked, so "no data" is never shown as 0%. */
+export function attendanceRate(present: number, late: number, absent: number, excused: number): number | null {
+  const marked = present + late + absent + excused;
+  return marked ? Math.round((present + late) / marked * 100) : null;
+}
+export function validateSchoolEvent(title: string, start: string, end: string): string | null {
+  if (!title.trim()) return 'Give the event a title';
+  if (!start) return 'Choose a start date';
+  if (end && end < start) return 'The end date cannot be before the start date';
+  return null;
+}

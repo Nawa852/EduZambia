@@ -4799,6 +4799,7 @@ export type Database = {
           event_date: string
           event_type: string
           id: string
+          school_id: string | null
           school_name: string
           title: string
           venue: string | null
@@ -4812,6 +4813,7 @@ export type Database = {
           event_date: string
           event_type?: string
           id?: string
+          school_id?: string | null
           school_name: string
           title: string
           venue?: string | null
@@ -4824,11 +4826,20 @@ export type Database = {
           event_date?: string
           event_type?: string
           id?: string
+          school_id?: string | null
           school_name?: string
           title?: string
           venue?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "school_events_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       school_interventions: {
         Row: {
@@ -5669,6 +5680,99 @@ export type Database = {
         }
         Relationships: []
       }
+      study_set_assignment_progress: {
+        Row: {
+          assignment_id: string
+          cards_known: number
+          cards_total: number
+          id: string
+          mastery_percent: number
+          note_id: string | null
+          quiz_percent: number | null
+          started_at: string
+          student_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assignment_id: string
+          cards_known?: number
+          cards_total?: number
+          id?: string
+          mastery_percent?: number
+          note_id?: string | null
+          quiz_percent?: number | null
+          started_at?: string
+          student_id?: string
+          updated_at?: string
+        }
+        Update: {
+          assignment_id?: string
+          cards_known?: number
+          cards_total?: number
+          id?: string
+          mastery_percent?: number
+          note_id?: string | null
+          quiz_percent?: number | null
+          started_at?: string
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "study_set_assignment_progress_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "study_set_assignments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      study_set_assignments: {
+        Row: {
+          class_id: string
+          created_at: string
+          due_date: string | null
+          id: string
+          instructions: string
+          pack: NonNullable<Json>
+          subject: string
+          teacher_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          class_id: string
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          instructions?: string
+          pack: NonNullable<Json>
+          subject?: string
+          teacher_id?: string
+          title: string
+        }
+        Update: {
+          class_id?: string
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          instructions?: string
+          pack?: NonNullable<Json>
+          subject?: string
+          teacher_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "study_set_assignments_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       submissions: {
         Row: {
           assignment_id: string
@@ -6491,6 +6595,7 @@ export type Database = {
         Returns: boolean
       }
       can_read_result_batch: { Args: { _batch_id: string }; Returns: boolean }
+      can_study_assignment: { Args: { _id: string }; Returns: boolean }
       create_guardian_link_code: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -6700,6 +6805,7 @@ export type Database = {
         Args: { _resource_id: string }
         Returns: undefined
       }
+      is_class_learner: { Args: { _class_id: string }; Returns: boolean }
       is_group_member: {
         Args: { _group_id: string; _user_id: string }
         Returns: boolean
@@ -6721,6 +6827,7 @@ export type Database = {
         }
         Returns: number
       }
+      owns_study_assignment: { Args: { _id: string }; Returns: boolean }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
@@ -6738,6 +6845,33 @@ export type Database = {
       save_result_marks: {
         Args: { _batch_id: string; _entries: Json }
         Returns: undefined
+      }
+      school_attendance_report: {
+        Args: { _from: string; _school_id: string; _to: string }
+        Returns: {
+          absent: number
+          class_id: string
+          class_name: string
+          excused: number
+          late: number
+          learners: number
+          present: number
+          teacher_name: string
+        }[]
+      }
+      school_classes_overview: {
+        Args: { _school_id: string }
+        Returns: {
+          class_id: string
+          class_name: string
+          enrolled: number
+          grade: string
+          marked_today: number
+          present_today: number
+          register_learners: number
+          subject: string
+          teacher_name: string
+        }[]
       }
       school_staff_directory: {
         Args: { _offset?: number; _school_id: string }

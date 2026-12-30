@@ -10,7 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { blankQuestion, masteryPercent, recallCounts, removeCard, reviewQueue, type SavedStudySet, type Recall } from '@/lib/studySets';
 import { QuizRunner, TutorChat } from './StudySetPractice';
 
-export default function StudySetViewer({ value, onChange, onSave, saving, onBack }: { value: SavedStudySet; onChange: (value: SavedStudySet)=>void; onSave: (silent?: boolean)=>void; saving: boolean; onBack?: ()=>void }) {
+export default function StudySetViewer({ value, onChange, onSave, saving, onBack, actions }: { actions?: React.ReactNode; value: SavedStudySet; onChange: (value: SavedStudySet)=>void; onSave: (silent?: boolean)=>void; saving: boolean; onBack?: ()=>void }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [answer, setAnswer] = useState('');
@@ -69,7 +69,7 @@ export default function StudySetViewer({ value, onChange, onSave, saving, onBack
       {onBack && <Button variant="ghost" size="icon" aria-label="Back to study sets" onClick={onBack}><ArrowLeft className="h-5 w-5" /></Button>}
       <div className="order-first w-full min-w-0"><h2 className="text-xl font-semibold break-words">{pack.title}</h2><p className="text-xs text-muted-foreground mt-1">{pack.subject} · {pack.level}</p></div>
       <Button variant="ghost" size="icon" onClick={download} title="Download notes" aria-label="Download notes"><Download className="h-4 w-4" /></Button>
-      <span role="status" className="text-xs text-muted-foreground ml-auto">{saving?'Saving…':'Saved automatically'}</span><Button variant="outline" onClick={()=>onSave()} disabled={saving} className="gap-2">{saving?<Loader2 className="h-4 w-4 animate-spin" />:<Save className="h-4 w-4" />}Save</Button>
+      {actions}<span role="status" className="text-xs text-muted-foreground ml-auto">{saving?'Saving…':'Saved automatically'}</span><Button variant="outline" onClick={()=>onSave()} disabled={saving} className="gap-2">{saving?<Loader2 className="h-4 w-4 animate-spin" />:<Save className="h-4 w-4" />}Save</Button>
     </header>
     <Tabs value={tab} onValueChange={setTab}>
       <TabsList className="flex w-full justify-start overflow-x-auto h-auto bg-transparent border-b border-border rounded-none pb-3 gap-1">

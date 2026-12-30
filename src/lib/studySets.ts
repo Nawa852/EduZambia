@@ -17,7 +17,7 @@ export interface StudyPack {
 }
 export function parseStudyPack(input: unknown): StudyPack { return studyPackSchema.parse(input) as StudyPack; }
 export type Recall = 'unfamiliar' | 'learning' | 'familiar' | 'mastered';
-export interface SavedStudySet { version: 1; kind: 'study-set'; pack: StudyPack; source: string; recall: Record<string, Recall>; quizScore?: number; planDone?: string[] }
+export interface SavedStudySet { version: 1; kind: 'study-set'; pack: StudyPack; source: string; recall: Record<string, Recall>; quizScore?: number; planDone?: string[]; assignmentId?: string }
 export function serializeStudySet(value: SavedStudySet) { return JSON.stringify(value); }
 export function parseStudySet(content: string): SavedStudySet | null {
   try {
@@ -27,7 +27,7 @@ export function parseStudySet(content: string): SavedStudySet | null {
     if (!pack.success) return null;
     const recall = z.record(z.enum(['unfamiliar','learning','familiar','mastered'])).safeParse(parsed.recall || {});
     if (!recall.success) return null;
-    return { version: 1, kind: 'study-set', pack: pack.data as StudyPack, source: typeof parsed.source === 'string' ? parsed.source : '', recall: recall.data, ...(typeof parsed.quizScore === 'number' ? { quizScore: parsed.quizScore } : {}), ...(Array.isArray(parsed.planDone) ? { planDone: parsed.planDone.filter((v: unknown) => typeof v === 'string') } : {}) };
+    return { version: 1, kind: 'study-set', pack: pack.data as StudyPack, source: typeof parsed.source === 'string' ? parsed.source : '', recall: recall.data, ...(typeof parsed.quizScore === 'number' ? { quizScore: parsed.quizScore } : {}), ...(Array.isArray(parsed.planDone) ? { planDone: parsed.planDone.filter((v: unknown) => typeof v === 'string') } : {}), ...(typeof parsed.assignmentId === 'string' && /^[0-9a-f-]{36}$/i.test(parsed.assignmentId) ? { assignmentId: parsed.assignmentId } : {}) };
   } catch { return null; }
 }
 export function recallCounts(set: SavedStudySet) {
@@ -63,4 +63,15 @@ export function removeCard(set: SavedStudySet, index: number): SavedStudySet {
 export function studyPreferences(difficulty: string, objectives: string, examDate: string, goal: string) {
   const lines = [difficulty && difficulty !== 'Standard' ? `Difficulty: ${difficulty}.` : '', objectives.trim() ? `Learning objectives: ${objectives.trim()}` : '', examDate ? `Exam date: ${examDate}. Make the study plan finish before this date.` : '', goal.trim() ? `Learner goal: ${goal.trim()}` : ''].filter(Boolean);
   return lines.length ? `Study preferences to follow:\n${lines.join('\n')}` : '';
+}
+
+/** What a learner's copy of an assigned set reports to the class teacher. */
+export function assignmentProgress(set: SavedStudySet) {
+  const c = recallCounts(set); const total = set.pack.flashcards.length; const questions = set.pack.quiz.length;
+  return { cards_total: total, cards_known: c.familiar + c.mastered, mastery_percent: masteryPercent(set), quiz_percent: set.quizScore != null && questions ? Math.max(0, Math.min(100, Math.round(set.quizScore / questions * 100))) : null };
+}
+/** Class totals for one assignment: learners who started, and the average mastery among those who started. */
+export function assignmentSummary(learnerIds: string[], progress: { student_id: string; mastery_percent: number }[]) {
+  const started = progress.filter(p => learnerIds.includes(p.student_id));
+  return { total: learnerIds.length, started: started.length, average: started.length ? Math.round(started.reduce((n, p) => n + p.mastery_percent, 0) / started.length) : 0 };
 }

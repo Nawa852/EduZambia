@@ -15,7 +15,8 @@ import {
 import ResourcePicker from '@/components/Resources/ResourcePicker';
 import { downloadAsFile } from '@/lib/resourceRepository';
 import { createNote, updateNote } from '@/lib/notesWorkspace';
-import { parseStudyPack, serializeStudySet, studyPreferences, type SavedStudySet } from '@/lib/studySets';
+import { assignmentProgress, parseStudyPack, serializeStudySet, studyPreferences, type SavedStudySet } from '@/lib/studySets';
+import { AssignStudySet } from '@/components/Workspace/StudySetAssignments';
 import StudySetViewer from '@/components/Workspace/StudySetViewer';
 import { CurriculumPicker, type CurriculumSelection } from '@/components/Curriculum/CurriculumPicker';
 import { curriculumSourceText, studyCurriculumContext } from '@/lib/curriculumGrounding';
@@ -28,7 +29,7 @@ const fileToBase64 = (file: File): Promise<string> =>
     r.readAsDataURL(file);
   });
 
-const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '', initialMode = 'paste' }: { initialMode?: 'upload' | 'paste' | 'record'; initialSet?: SavedStudySet; noteId?: string; onSaved?: ()=>void; initialSource?: string } = {}) => {
+const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '', initialMode = 'paste', teacher = false }: { initialMode?: 'upload' | 'paste' | 'record'; initialSet?: SavedStudySet; noteId?: string; onSaved?: ()=>void; initialSource?: string; teacher?: boolean } = {}) => {
   const [mode, setMode] = useState(initialMode);
   const [listening, setListening] = useState(false);
   const recognition = useRef<any>(null);
@@ -64,6 +65,8 @@ const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '', initia
         const patch={title:set.pack.title,content:serializeStudySet(set),tags:['study-set',set.pack.subject],icon:'📚'};
         if(idRef.current)await updateNote(idRef.current,patch);else { const note=await createNote(patch);setId(note.id);created=true; }
       } while (again.current);
+      const done = latest.current!;
+      if (done.assignmentId) { const { error } = await supabase.from('study_set_assignment_progress').upsert({ assignment_id: done.assignmentId, note_id: idRef.current ?? null, ...assignmentProgress(done), updated_at: new Date().toISOString() }, { onConflict: 'assignment_id,student_id' }); if (error) throw new Error('Saved on your device, but your teacher’s progress view could not be updated.'); }
       if (!silent) toast.success('Study set saved');
       if (!silent || created) onSaved?.();
     }catch(e){toast.error(e instanceof Error?e.message:'Could not save study set');}finally{busy.current=false;setSaving(false);}
@@ -147,7 +150,7 @@ const StudyRoomPage = ({ initialSet, noteId, onSaved, initialSource = '', initia
             onOpenLibrary={() => setPickerOpen(true)}
           />
         ) : (
-          <StudySetViewer value={studySet} onChange={setStudySet} onSave={saveSet} saving={saving} onBack={() => {setStudySet(null);setId(undefined);onSaved?.();}} />
+          <StudySetViewer value={studySet} onChange={setStudySet} onSave={saveSet} saving={saving} actions={teacher && !studySet.assignmentId ? <AssignStudySet set={studySet} /> : undefined} onBack={() => {setStudySet(null);setId(undefined);onSaved?.();}} />
         )}
 
         <ResourcePicker

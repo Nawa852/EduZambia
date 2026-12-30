@@ -10,3 +10,12 @@ test('mark everyone else present never overwrites saved or pending marks', async
   const next = markRestPresent(['a', 'b', 'c'], ['a'], { b: { status: 'late', note: 'bus' } });
   expect(next).toEqual({ b: { status: 'late', note: 'bus' }, c: { status: 'present', note: '' } });
 });
+
+test('attendance rate ignores unmarked days and calendar entries need a title and ordered dates', async () => {
+  const { attendanceRate, validateSchoolEvent } = await import('../../src/lib/classRegister');
+  expect(attendanceRate(0, 0, 0, 0)).toBeNull();
+  expect(attendanceRate(6, 2, 1, 1)).toBe(80);
+  expect(validateSchoolEvent(' ', '2027-01-10', '')).toContain('title');
+  expect(validateSchoolEvent('Mock exams', '2027-01-10', '2027-01-09')).toContain('end date');
+  expect(validateSchoolEvent('Mock exams', '2027-01-10', '2027-01-14')).toBeNull();
+});

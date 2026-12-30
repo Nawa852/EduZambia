@@ -76,3 +76,7 @@
 - [x] Audiobooks: playback speed, 15-second skip, and a private saved listening position per signed-in user with "% listened" in the list. Rule tests pass; not rechecked in a signed-in browser.
 - [x] Register: "Mark everyone else present" fills only learners with no saved or pending mark. Rule test passes; not rechecked in a signed-in browser.
 - [ ] The rest of the master specification stays open as listed above (ClassCheck, term reports, set sharing, more question types, archive and curriculum ingestion, YouTube key).
+
+## Class assignments and school screens
+- [ ] Assign a Study Set to a class; learners get a copy and their progress reports back to the teacher. Built; needs a signed-in teacher/learner walkthrough.
+- [ ] School side — user asked for all four: Classes overview (built), attendance reports, school calendar, school timetable (periods, rooms, substitutions).

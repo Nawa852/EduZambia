@@ -51,6 +51,9 @@ export function getNavigationByRole(role: string): NavGroup[] {
   if (role === 'institution' || role === 'school_admin') return [{label:'School',items:[
     {title:'Home',url:'/dashboard',icon:Home},
     {title:'People',url:'/dashboard?view=people',icon:Users},
+    {title:'Classes',url:'/dashboard?view=classes',icon:BookOpen},
+    {title:'Attendance',url:'/dashboard?view=attendance',icon:ClipboardCheck},
+    {title:'Calendar',url:'/dashboard?view=calendar',icon:Calendar},
     {title:'Results',url:'/dashboard?view=results',icon:BarChart3},
     {title:'Awards',url:'/dashboard?view=certificates',icon:Award},
     {title:'School',url:'/dashboard?view=settings',icon:Building2},

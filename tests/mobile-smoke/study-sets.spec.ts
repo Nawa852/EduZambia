@@ -15,3 +15,13 @@ test('fill in the blank uses the actual saved answer rather than inventing conte
  expect(blankQuestion('The nucleus stores DNA.')).toEqual({question:'The ________ stores DNA.',answer:'nucleus'});
  expect(blankQuestion('A B C')).toBeNull();
 });
+test('assigned sets report mastery and quiz percent, and class totals count only enrolled learners', async () => {
+  const { assignmentProgress, assignmentSummary, parseStudySet, serializeStudySet } = await import('../../src/lib/studySets');
+  const pack = { title: 'T', subject: 'Biology', level: 'G9', summary: 's', keyPoints: [], outline: [], studyPlan: [], flashcards: [{ q: 'a', a: 'b' }, { q: 'c', a: 'd' }, { q: 'e', a: 'f' }, { q: 'g', a: 'h' }], quiz: [{ question: 'q', options: ['x', 'y'], correct: 0, explanation: '' }, { question: 'r', options: ['x', 'y'], correct: 1, explanation: '' }] };
+  const id = '11111111-2222-3333-4444-555555555555';
+  const set = parseStudySet(serializeStudySet({ version: 1, kind: 'study-set', pack, source: '', recall: { '0': 'mastered', '1': 'familiar', '2': 'learning' }, quizScore: 1, assignmentId: id }))!;
+  expect(set.assignmentId).toBe(id);
+  expect(assignmentProgress(set)).toEqual({ cards_total: 4, cards_known: 2, mastery_percent: 50, quiz_percent: 50 });
+  expect(assignmentProgress({ ...set, quizScore: undefined }).quiz_percent).toBeNull();
+  expect(assignmentSummary(['a', 'b', 'c'], [{ student_id: 'a', mastery_percent: 50 }, { student_id: 'b', mastery_percent: 100 }, { student_id: 'gone', mastery_percent: 0 }])).toEqual({ total: 3, started: 2, average: 75 });
+});
