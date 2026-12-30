@@ -56,3 +56,9 @@
 - [x] Three Project monitoring findings resolved: results route finding stale; duplicate lesson opening and random variation defects fixed and tested. Parent read-receipt permission defect also fixed and verified.
 - [x] Teacher marks → school approval/publication → learner/parent certificate PDF, private prepublication access, duplicate-publish denial and child-scoped family views verified.
 - [ ] Full archive remains incomplete: 473 catalogue-linked records across 24 subject labels, 2009–2024; one 2024 Maths GCE cover and four reviewed text-only questions indexed and searchable. Remaining PDFs, diagrams, Grade 7/9 catalogue and official answers need source review; no complete-archive claim.
+
+## Library-style past papers, Explore videos and 3D apps
+- [x] Past papers follow the recorded reference: revision level → subject → Yearly/Topical → paper with Question Paper / Answers / Answer Explanations. Phone check passed for Commerce 2024 GCE and Mathematics topical; the in-app PDF frame loads from Drive but its rendering was not visually confirmed.
+- [x] Human Body Atlas, Atom, DNA and Earth Layers 3D apps added beside Cell, Molecule and Solar System; atlas organ selection checked on a phone. Models are original simplified teaching models, not copies of Studley assets.
+- [ ] Explore videos on Home: search, subject chips, in-app player and "Study this video" are built, but Google rejects the saved YouTube key (403, YouTube Data API v3 not enabled or quota). Needs the user to enable the API or supply a working key; playback then needs checking. Study sets use the video title and description, not a transcript.
+- [ ] Grade 7/9 papers and reviewed answers for almost every paper are still missing; Answers tabs say so instead of showing invented answers.

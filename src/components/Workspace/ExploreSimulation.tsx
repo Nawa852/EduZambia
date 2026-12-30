@@ -5,16 +5,21 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { RotateCcw, Play, Pause, Layers, BookOpen } from 'lucide-react';
 
-export type SimulationKind = 'cell' | 'chemistry' | 'solar';
+export type SimulationKind = 'cell' | 'chemistry' | 'solar' | 'body' | 'atom' | 'dna' | 'earth';
 const content = {
   cell: { title:'Cell Explorer', description:'Animal cell · simplified teaching model', parts:[['Nucleus','Stores DNA and coordinates cell activity.'],['Mitochondria','Release usable energy through cellular respiration.'],['Cell membrane','Controls movement of substances into and out of the cell.'],['Cytoplasm','The fluid environment where many cellular reactions occur.']], question:'Which organelle stores most of an animal cell’s DNA?', answer:'Nucleus' },
   chemistry: { title:'Molecule Explorer', description:'Water · H₂O · not to scale', parts:[['Oxygen','Water has one oxygen atom.'],['Hydrogen','Water has two hydrogen atoms.'],['Covalent bonds','Atoms share electrons in the O–H bonds.'],['Shape','The molecule has a bent shape, about 104.5° between the bonds.']], question:'How many hydrogen atoms are in one water molecule?', answer:'2' },
+  body: { title:'Human Body Atlas', description:'Major organs · simplified teaching model, not anatomically exact', parts:[['Brain','Nervous system. Controls thought, movement, senses and body functions.'],['Heart','Circulatory system. A muscular pump that moves blood through the lungs and the body.'],['Lungs','Respiratory system. Oxygen enters the blood and carbon dioxide leaves it in the alveoli.'],['Liver','Digestive system. Makes bile, stores glycogen and breaks down toxins.'],['Stomach','Digestive system. Churns food and starts protein digestion with acid and enzymes.'],['Kidneys','Excretory system. Filter blood, remove urea and balance water and salts.'],['Intestines','Digestive system. The small intestine absorbs nutrients; the large intestine absorbs water.'],['Spine','Skeletal system. Supports the body and protects the spinal cord.']], question:'Which organ filters urea from the blood?', answer:'Kidneys' },
+  atom: { title:'Atom Explorer', description:'Carbon atom · Bohr model, not to scale', parts:[['Protons','Positive particles in the nucleus. Carbon has 6, which is its atomic number.'],['Neutrons','Neutral particles in the nucleus. Carbon-12 has 6.'],['Electrons','Negative particles that move around the nucleus. Carbon has 6.'],['Energy levels','Carbon has 2 electrons in the first shell and 4 in the second: 2.4.']], question:'How many protons does a carbon atom have?', answer:'6' },
+  dna: { title:'DNA Explorer', description:'Double helix · simplified teaching model', parts:[['Backbone','Each strand has a sugar-phosphate backbone.'],['A–T pairs','Adenine always pairs with thymine.'],['G–C pairs','Guanine always pairs with cytosine.'],['Double helix','Two strands twist around each other and carry genetic information.']], question:'Which base pairs with adenine in DNA?', answer:'Thymine' },
+  earth: { title:'Earth Layers', description:'Cutaway of Earth · thicknesses not to scale', parts:[['Crust','The thin, solid outer layer we live on.'],['Mantle','Hot, slowly flowing rock beneath the crust; the thickest layer.'],['Outer core','Liquid iron and nickel; its movement produces Earth\u2019s magnetic field.'],['Inner core','A solid ball of iron and nickel at the centre.']], question:'Which layer of the Earth is liquid?', answer:'Outer core' },
   solar: { title:'Solar System Explorer', description:'Simplified orbital model · sizes and distances not to scale', parts:[['Sun','The star at the centre of our solar system.'],['Earth','The third planet from the Sun; an orbit takes about 365.25 days.'],['Mars','The fourth planet from the Sun.'],['Jupiter','The largest planet in the solar system.']], question:'Which planet is third from the Sun?', answer:'Earth' },
 };
 export default function ExploreSimulation({ kind, onStudy }: { kind:SimulationKind; onStudy:(text:string)=>void }) {
   const host=useRef<HTMLDivElement>(null);
   const controlsRef=useRef<OrbitControls | null>(null);
   const running=useRef(true);
+  const rootRef=useRef<THREE.Group | null>(null);
   const spread=useRef(0);
   const [playing,setPlaying]=useState(true);
   const [cut,setCut]=useState(false);
@@ -29,14 +34,39 @@ export default function ExploreSimulation({ kind, onStudy }: { kind:SimulationKi
     let renderer:THREE.WebGLRenderer;
     try {renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch{setFailed(true);return;}
     renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));el.appendChild(renderer.domElement);
-    const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(42,1,0.1,100);camera.position.set(0,2,kind==='solar'?15:8);
+    const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(42,1,0.1,100);camera.position.set(0,2,kind==='solar'?15:kind==='body'?9:8);
     const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=4;controls.maxDistance=22;controlsRef.current=controls;
     scene.add(new THREE.AmbientLight(0xffffff,2));const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(4,6,8);scene.add(light);
-    const root=new THREE.Group();scene.add(root);const movers:THREE.Object3D[]=[];
+    const root=new THREE.Group();scene.add(root);rootRef.current=root;const movers:THREE.Object3D[]=[];
     const sphere=(r:number,color:number,x:number,y:number,z:number,opacity=1)=>{
       const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,40,32),new THREE.MeshStandardMaterial({color,roughness:0.35,metalness:0.1,transparent:opacity<1,opacity,side:THREE.DoubleSide}));mesh.position.set(x,y,z);root.add(mesh);return mesh;
     };
-    if(kind==='cell'){
+    const rod=(from:THREE.Vector3,to:THREE.Vector3,r:number,color:number,part:number)=>{const d=to.clone().sub(from);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),16),new THREE.MeshStandardMaterial({color,roughness:.5}));m.position.copy(from.clone().add(to).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.userData.part=part;root.add(m);return m;};
+    let heart:THREE.Mesh|null=null;
+    if(kind==='body'){
+      root.position.y=-.9;
+      if(!cut){sphere(.62,0xd9a27e,0,2.55,0,.14);sphere(1,0xd9a27e,0,.4,0,.14).scale.set(1.15,1.9,.7);}
+      const brain=sphere(.42,0xe7a3b4,0,2.6,0);brain.scale.set(1,.85,1.15);brain.userData.part=0;
+      heart=sphere(.27,0xc93a3a,.18,1.15,.22);heart.userData.part=1;
+      for(const x of [-1,1]){const lung=sphere(.42,0xe89aa0,x*.55,1.2,0);lung.scale.set(.8,1.5,.8);lung.userData.part=2;}
+      const liver=sphere(.42,0x8a3b2a,-.35,.35,.15);liver.scale.set(1.5,.6,.8);liver.userData.part=3;
+      const stomach=sphere(.3,0xe2b07a,.42,.3,.2);stomach.scale.set(1.1,.8,.8);stomach.userData.part=4;
+      for(const x of [-1,1]){const kidney=sphere(.17,0x7a2f3a,x*.45,-.15,-.25);kidney.scale.set(.7,1.2,.7);kidney.userData.part=5;}
+      const gut=new THREE.Mesh(new THREE.TorusKnotGeometry(.42,.11,120,12,2,5),new THREE.MeshStandardMaterial({color:0xe6a58c,roughness:.5}));gut.position.set(0,-.8,.1);gut.scale.set(1.2,.8,.6);gut.userData.part=6;root.add(gut);
+      rod(new THREE.Vector3(0,-1.2,-.45),new THREE.Vector3(0,2.1,-.45),.08,0xeee6d2,7);
+    }else if(kind==='atom'){
+      for(let i=0;i<12;i++){const v=new THREE.Vector3().setFromSphericalCoords(.32,Math.acos(1-2*(i+.5)/12),i*2.4);sphere(.2,i%2?0x9aa3ad:0xe55e53,v.x,v.y,v.z).userData.part=i%2?1:0;}
+      [[1.6,2],[2.7,4]].forEach(([d,n],shell)=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(d,.012,8,100),new THREE.MeshBasicMaterial({color:0x808080}));ring.rotation.x=Math.PI/2;ring.userData.part=3;root.add(ring);
+        for(let i=0;i<n;i++){const e=sphere(.13,0x59aee4,d,0,0);e.userData={orbit:d,speed:1.4/(shell+1),angle:i*Math.PI*2/n,part:2};movers.push(e);}});
+    }else if(kind==='dna'){
+      for(let i=0;i<22;i++){const a=i*.55,y=(i-10.5)*.3;const p1=new THREE.Vector3(Math.cos(a),y,Math.sin(a)),p2=new THREE.Vector3(-Math.cos(a),y,-Math.sin(a));
+        sphere(.16,0x4f7fd6,p1.x,p1.y,p1.z).userData.part=0;sphere(.16,0x4f7fd6,p2.x,p2.y,p2.z).userData.part=0;
+        const mid=new THREE.Vector3(0,y,0);const at=i%2===0;rod(p1,mid,.06,at?0xe5a03a:0x58b56b,at?1:2);rod(mid,p2,.06,at?0xd7574f:0x9a62d1,at?1:2);}
+      root.scale.setScalar(.8);
+    }else if(kind==='earth'){
+      [[2.2,0x4d9b63],[2.02,0xd9783a],[1.25,0xf0b23b]].forEach(([r,c],i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,48,36,0,Math.PI*1.5),new THREE.MeshStandardMaterial({color:c,roughness:.6,side:THREE.DoubleSide}));m.userData.part=i;root.add(m);});
+      sphere(.6,0xfbe9a6,0,0,0).userData.part=3;root.rotation.y=-.9;
+    }else if(kind==='cell'){
       const outer=sphere(2.15,0xe4b357,0,0,0,0.2);outer.userData.part=2;
       const nucleus=sphere(.78,0xd569b9,0,.05,0);nucleus.userData.part=0;sphere(.25,0x893ba2,0,.05,.55);
       for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const m=sphere(.28,0xe98938,Math.cos(a)*1.5,Math.sin(a)*1.4,.25);m.scale.set(1.7,.75,.9);m.userData.part=1;movers.push(m);}
@@ -56,13 +86,15 @@ export default function ExploreSimulation({ kind, onStudy }: { kind:SimulationKi
     const pick=(event:PointerEvent)=>{const bounds=el.getBoundingClientRect();pointer.set((event.clientX-bounds.left)/bounds.width*2-1,-(event.clientY-bounds.top)/bounds.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(root.children).find(h=>typeof h.object.userData.part==='number');if(hit)setSelected(hit.object.userData.part);};el.addEventListener('pointerup',pick);
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;let id=0;let previous=performance.now();
     const frame=(now:number)=>{const dt=Math.min((now-previous)/1000,.04);previous=now;
-      if(running.current&&!reduced){if(kind==='solar')movers.forEach(m=>{m.userData.angle+=dt*m.userData.speed;m.position.set(Math.cos(m.userData.angle)*m.userData.orbit,0,Math.sin(m.userData.angle)*m.userData.orbit);});else root.rotation.y+=dt*.18;}
+      if(running.current&&!reduced){if(kind==='solar'||kind==='atom')movers.forEach(m=>{m.userData.angle+=dt*m.userData.speed;m.position.set(Math.cos(m.userData.angle)*m.userData.orbit,0,Math.sin(m.userData.angle)*m.userData.orbit);});else root.rotation.y+=dt*.18;if(heart){const beat=1+.08*Math.sin(now/170);heart.scale.set(beat,1.2*beat,.9*beat);}}
       if(kind==='cell')movers.forEach((m,i)=>{const a=i*Math.PI*2/7;m.position.x=Math.cos(a)*(1.5+spread.current);m.position.y=Math.sin(a)*(1.4+spread.current);});
       controls.update();renderer.render(scene,camera);id=requestAnimationFrame(frame);};id=requestAnimationFrame(frame);
-    return()=>{cancelAnimationFrame(id);observer.disconnect();el.removeEventListener('pointerup',pick);controls.dispose();root.traverse(obj=>{if(obj instanceof THREE.Mesh){obj.geometry.dispose();const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>m.dispose());}});renderer.dispose();renderer.domElement.remove();};
+    return()=>{cancelAnimationFrame(id);observer.disconnect();el.removeEventListener('pointerup',pick);controls.dispose();root.traverse(obj=>{if(obj instanceof THREE.Mesh){obj.geometry.dispose();const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>m.dispose());}});renderer.dispose();renderer.domElement.remove();rootRef.current=null;};
   },[kind,cut]);
+  useEffect(()=>{setSelected(0);setAnswer('');setChecked(false);},[kind]);
+  useEffect(()=>{rootRef.current?.traverse(obj=>{if(obj instanceof THREE.Mesh&&obj.material instanceof THREE.MeshStandardMaterial&&typeof obj.userData.part==='number')obj.material.emissive.setHex(obj.userData.part===selected?0x555555:0);});},[selected,kind,cut]);
   return <div className="space-y-4"><header><h2 className="text-xl font-semibold">{info.title}</h2><p className="text-xs text-muted-foreground mt-1">{info.description}</p></header>
-    <div className="relative"><div ref={host} className="simulation-surface w-full h-[min(55dvh,520px)] min-h-72 touch-none" aria-label={`${info.title} interactive 3D model`} />{failed&&<p role="alert" className="absolute inset-0 flex items-center justify-center">3D is unavailable on this device. The learning notes remain available below.</p>}<div className="absolute right-3 top-3 flex gap-2"><Button size="icon" variant="secondary" aria-label={playing?'Pause animation':'Play animation'} onClick={()=>setPlaying(!playing)}>{playing?<Pause className="h-4 w-4" />:<Play className="h-4 w-4" />}</Button><Button size="icon" variant="secondary" aria-label="Reset view" onClick={()=>controlsRef.current?.reset()}><RotateCcw className="h-4 w-4" /></Button>{kind==='cell'&&<Button size="icon" variant="secondary" aria-label="Cut open cell" aria-pressed={cut} onClick={()=>setCut(!cut)}><Layers className="h-4 w-4" /></Button>}</div></div>
+    <div className="relative"><div ref={host} className="simulation-surface w-full h-[min(55dvh,520px)] min-h-72 touch-none" aria-label={`${info.title} interactive 3D model`} />{failed&&<p role="alert" className="absolute inset-0 flex items-center justify-center">3D is unavailable on this device. The learning notes remain available below.</p>}<div className="absolute right-3 top-3 flex gap-2"><Button size="icon" variant="secondary" aria-label={playing?'Pause animation':'Play animation'} onClick={()=>setPlaying(!playing)}>{playing?<Pause className="h-4 w-4" />:<Play className="h-4 w-4" />}</Button><Button size="icon" variant="secondary" aria-label="Reset view" onClick={()=>controlsRef.current?.reset()}><RotateCcw className="h-4 w-4" /></Button>{(kind==='cell'||kind==='body')&&<Button size="icon" variant="secondary" aria-label={kind==='body'?'Hide skin':'Cut open cell'} aria-pressed={cut} onClick={()=>setCut(!cut)}><Layers className="h-4 w-4" /></Button>}</div></div>
     {kind==='cell'&&<div className="flex gap-4 items-center"><label className="text-sm shrink-0">Spread parts</label><Slider aria-label="Spread cell parts" min={0} max={1} step={.05} defaultValue={[0]} onValueChange={v=>{spread.current=v[0]||0;}} /></div>}
     <div className="flex flex-wrap gap-2">{info.parts.map(([name],i)=><Button key={name} variant={selected===i?'secondary':'ghost'} onClick={()=>setSelected(i)}>{name}</Button>)}</div><p className="text-sm leading-relaxed">{info.parts[selected]?.[1]}</p>
     <section className="border-t border-border pt-4 space-y-3"><h3 className="font-semibold">Check your understanding</h3><p className="text-sm">{info.question}</p><input className="w-full rounded-lg bg-background border border-input px-3 py-2 text-sm" aria-label="Simulation answer" value={answer} onChange={e=>{setAnswer(e.target.value);setChecked(false);}} /><Button variant="outline" onClick={()=>setChecked(true)} disabled={!answer.trim()}>Check</Button>{checked&&<p role="status" className="text-sm">{answer.trim().toLowerCase()===info.answer.toLowerCase()?'Correct':`Answer: ${info.answer}`}</p>}</section>

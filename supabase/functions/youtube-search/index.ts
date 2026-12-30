@@ -62,7 +62,7 @@ serve(async (req) => {
     if (!response.ok) {
       console.error('YouTube API error:', response.status, await response.text());
       return new Response(
-        JSON.stringify({ error: 'Failed to search videos' }),
+        JSON.stringify({ error: response.status === 403 ? 'Google refused the saved YouTube key (YouTube Data API v3 is not enabled for it, or its daily quota is used up)' : 'Failed to search videos' }),
         { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
