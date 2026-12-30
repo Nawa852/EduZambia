@@ -240,7 +240,7 @@ function App() {
               <Route path="/learning-paths" element={<Navigate to="/skills-paths" replace />} />
               <Route path="/study-room" element={<PG><StudyRoomPage /></PG>} />
 
-              <Route path="/school-teachers" element={<PG><RoleGuard allow={['institution','ministry']}><Navigate to="/dashboard?view=people" replace /></RoleGuard></PG>} />
+              <Route path="/school-teachers" element={<PG><RoleGuard allow={['institution','ministry']}><Navigate to="/dashboard?view=teachers" replace /></RoleGuard></PG>} />
               <Route path="/resource-library" element={<PG><ResourceLibraryHubPage /></PG>} />
               <Route path="/my-materials" element={<PG><MyMaterialsPage /></PG>} />
               <Route path="/family" element={<PG><RoleGuard allow={['guardian']}><FamilyHub /></RoleGuard></PG>} />

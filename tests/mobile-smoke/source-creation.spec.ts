@@ -1,5 +1,5 @@
 import { test,expect } from '@playwright/test';
-import { validateCreation,validYearRange,parseLessonSet,validateLessonComponents,materialText,escapeSearch,parseCreationDraft,reusableNoteText } from '../../src/lib/sourceCreation';
+import { validateCreation,shouldAutosaveCreation,validYearRange,parseLessonSet,validateLessonComponents,materialText,escapeSearch,parseCreationDraft,reusableNoteText } from '../../src/lib/sourceCreation';
 import { validateSourceFile } from '../../src/lib/sourceFiles';
 const sources=[{id:'1',title:'Algebra source',kind:'text' as const,text:'Solve x + 2 = 5. Subtract 2 from both sides.',warnings:[]}];
 test('source analysis requires readable material or a topic instruction',()=>{expect(validateCreation([],'')).toContain('Add readable');expect(validateCreation([],'Prepare algebra revision')).toBeNull();expect(validateCreation(sources,'')).toBeNull();});
@@ -12,3 +12,5 @@ test('unsupported files and oversized uploads are rejected before storage',()=>{
 test('past paper search strips filter-control punctuation',()=>{expect(escapeSearch('Algebra%,(year)')).toBe('Algebra   year');});
 
 test("reusing a study package uses its learning content, not only its original source",()=>{expect(reusableNoteText(JSON.stringify({kind:"study-set",pack:{summary:"Inverse operations isolate variables",keyPoints:["Check by substitution"],flashcards:[{q:"Solve x + 2 = 5",a:"x = 3"}]},source:"Original source"}))).toContain("x = 3");});
+
+test('opening a saved lesson is read-only; editing source enables draft autosave',()=>{const draft={version:1 as const,kind:'creation-session' as const,sources,instructions:'',subject:'Mathematics',grade:'Grade 12',topic:'Algebra',step:1,output:null,duration:40,components:['Lesson plan'],outputId:'saved-lesson'};const initial=JSON.stringify(draft);expect(shouldAutosaveCreation(draft,initial)).toBe(false);expect(shouldAutosaveCreation({...draft,topic:'Factorisation'},initial)).toBe(true);});

@@ -1,3 +1,7 @@
+import { streamChatCompletion } from "npm:@lovable.dev/ai-gateway@0.4.1";
+import type {} from "../_shared/ai-gateway/models.d.ts";
+import { lessonVariationEnabled } from "./variation.ts";
+import { z } from "npm:zod@3.25.76";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
@@ -42,9 +46,9 @@ serve(async (req) => {
   if (authResult instanceof Response) return authResult;
   const authedUserId = authResult.id;
   try {
-    const { subject, grade, topic, duration, systemOverride, jsonOnly } = await req.json();
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+    const parsed = z.object({subject:z.string().max(500).optional(),grade:z.string().max(200).optional(),topic:z.string().max(500).optional(),duration:z.string().max(100).optional(),systemOverride:z.string().max(150000).optional(),jsonOnly:z.boolean().optional()}).safeParse(await req.json());
+    if (!parsed.success) return new Response(JSON.stringify({error:"Check lesson request fields"}),{status:400,headers:{...corsHeaders,"Content-Type":"application/json"}});
+    const { subject, grade, topic, duration, systemOverride, jsonOnly } = parsed.data;
 
     const systemPrompt = `You are an expert Zambian teacher and curriculum designer. You create detailed, ECZ-aligned (Examinations Council of Zambia) lesson plans.
 
@@ -76,43 +80,10 @@ Make it practical, engaging, and fully aligned with the ECZ curriculum.`;
 - Local context: ${pick(["a market in Lusaka", "farming in Southern Province", "the Copperbelt mines", "a village borehole", "Victoria Falls tourism", "a school canteen", "public transport", "a family business"])}
 Use new examples and new questions; keep the required structure and curriculum alignment.`;
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        temperature: 0.9,
-        messages: [
-          { role: "system", content: systemOverride || systemPrompt },
-          { role: "user", content: userPrompt + variation },
-        ],
-        ...(jsonOnly ? { response_format: { type: "json_object" } } : {}),
-      }),
-    });
-
-    if (!response.ok) {
-      if (response.status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again in a moment." }), {
-          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (response.status === 402) {
-        return new Response(JSON.stringify({ error: "AI credits exhausted. Please top up your workspace." }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      const t = await response.text();
-      console.error("AI gateway error:", response.status, t);
-      return new Response(JSON.stringify({ error: "AI service error" }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const json = await response.json();
-    const lessonPlan = json?.choices?.[0]?.message?.content ?? "";
+    const varies=lessonVariationEnabled(systemOverride,jsonOnly);
+    const stream = await streamChatCompletion({model:"google/gemini-3-flash-preview",temperature:varies?0.9:0.3,messages:[{role:"system",content:systemOverride||systemPrompt},{role:"user",content:systemOverride?"Complete the task in the system instructions using only the provided facts and requested changes.":userPrompt+(varies?variation:"")}],...(jsonOnly?{response_format:{type:"json_object" as const}}:{})});
+    let lessonPlan="";
+    for await (const event of stream) {for (const choice of event.choices||[]) {lessonPlan+=choice.delta?.content||"";}}
     return new Response(JSON.stringify({ lessonPlan }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

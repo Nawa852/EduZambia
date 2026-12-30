@@ -71,6 +71,34 @@
       "when": 1798177180263,
       "tag": "0009_school_reviewed_results",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798611507359,
+      "tag": "0010_class_register_and_school_staff",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798611672628,
+      "tag": "0011_authorized_ecz_archive",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798611784161,
+      "tag": "0012_private_school_staff_directory",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798612032453,
+      "tag": "0013_parent_update_read_receipts",
+      "breakpoints": true
     }
   ]
 }

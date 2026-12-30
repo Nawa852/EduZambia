@@ -676,6 +676,158 @@ export type Database = {
           },
         ]
       }
+      class_register_attendance: {
+        Row: {
+          date: string
+          id: string
+          note: string
+          recorded_by: string
+          register_student_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          date?: string
+          id?: string
+          note?: string
+          recorded_by: string
+          register_student_id: string
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          date?: string
+          id?: string
+          note?: string
+          recorded_by?: string
+          register_student_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_register_attendance_register_student_id_fkey"
+            columns: ["register_student_id"]
+            isOneToOne: false
+            referencedRelation: "class_register_students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      class_register_audit: {
+        Row: {
+          action: string
+          actor_id: string | null
+          class_id: string
+          created_at: string
+          detail: NonNullable<Json>
+          id: string
+          register_student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          class_id: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: string
+          register_student_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          class_id?: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: string
+          register_student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_register_audit_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_register_audit_register_student_id_fkey"
+            columns: ["register_student_id"]
+            isOneToOne: false
+            referencedRelation: "class_register_students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      class_register_students: {
+        Row: {
+          active: boolean
+          address: string
+          admission_number: string
+          class_id: string
+          created_at: string
+          date_of_birth: string | null
+          full_name: string
+          guardian_name: string
+          guardian_phone: string
+          id: string
+          sex: string
+          student_id: string | null
+          support_notes: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          address?: string
+          admission_number?: string
+          class_id: string
+          created_at?: string
+          date_of_birth?: string | null
+          full_name: string
+          guardian_name?: string
+          guardian_phone?: string
+          id?: string
+          sex?: string
+          student_id?: string | null
+          support_notes?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          address?: string
+          admission_number?: string
+          class_id?: string
+          created_at?: string
+          date_of_birth?: string | null
+          full_name?: string
+          guardian_name?: string
+          guardian_phone?: string
+          id?: string
+          sex?: string
+          student_id?: string | null
+          support_notes?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_register_students_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_register_students_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       classes: {
         Row: {
           archived: boolean
@@ -1977,6 +2129,79 @@ export type Database = {
           program_id?: string | null
         }
         Relationships: []
+      }
+      ecz_import_staging: {
+        Row: {
+          kind: string
+          payload: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          kind: string
+          payload: NonNullable<Json>
+        }
+        Update: {
+          kind?: string
+          payload?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      ecz_paper_questions: {
+        Row: {
+          answer: string | null
+          created_at: string
+          id: string
+          marks: number | null
+          page_end: number
+          page_start: number
+          paper_id: string
+          question: string
+          question_number: string
+          review_status: string
+          subtopic: string | null
+          topic: string | null
+          topic_basis: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          created_at?: string
+          id?: string
+          marks?: number | null
+          page_end: number
+          page_start: number
+          paper_id: string
+          question: string
+          question_number: string
+          review_status?: string
+          subtopic?: string | null
+          topic?: string | null
+          topic_basis?: string
+        }
+        Update: {
+          answer?: string | null
+          created_at?: string
+          id?: string
+          marks?: number | null
+          page_end?: number
+          page_start?: number
+          paper_id?: string
+          question?: string
+          question_number?: string
+          review_status?: string
+          subtopic?: string | null
+          topic?: string | null
+          topic_basis?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ecz_paper_questions_paper_id_fkey"
+            columns: ["paper_id"]
+            isOneToOne: false
+            referencedRelation: "past_papers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       education_policies: {
         Row: {
@@ -3874,14 +4099,20 @@ export type Database = {
       }
       past_papers: {
         Row: {
+          catalogue_url: string | null
           created_at: string
           external_url: string | null
           file_url: string | null
+          gap_note: string
           grade: string
           has_marking_scheme: boolean
           id: string
+          index_status: string
+          page_count: number | null
           paper: string
+          permission_basis: string | null
           source: string | null
+          source_key: string | null
           subject: string
           title: string
           uploaded_by: string | null
@@ -3889,28 +4120,40 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          catalogue_url?: string | null
           created_at?: string
           external_url?: string | null
           file_url?: string | null
+          gap_note?: string
           grade: string
           has_marking_scheme?: boolean
           id?: string
+          index_status?: string
+          page_count?: number | null
           paper?: string
+          permission_basis?: string | null
           source?: string | null
+          source_key?: string | null
           subject: string
           title: string
           uploaded_by?: string | null
           year: string
         }
         Update: {
+          catalogue_url?: string | null
           created_at?: string
           external_url?: string | null
           file_url?: string | null
+          gap_note?: string
           grade?: string
           has_marking_scheme?: boolean
           id?: string
+          index_status?: string
+          page_count?: number | null
           paper?: string
+          permission_basis?: string | null
           source?: string | null
+          source_key?: string | null
           subject?: string
           title?: string
           uploaded_by?: string | null
@@ -4647,7 +4890,10 @@ export type Database = {
           created_at: string
           id: string
           member_role: string
+          position: string
           school_id: string
+          staff_number: string
+          subjects: string
           user_id: string
         }
         ComputedFields: never
@@ -4655,14 +4901,20 @@ export type Database = {
           created_at?: string
           id?: string
           member_role?: string
+          position?: string
           school_id: string
+          staff_number?: string
+          subjects?: string
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
           member_role?: string
+          position?: string
           school_id?: string
+          staff_number?: string
+          subjects?: string
           user_id?: string
         }
         Relationships: [
@@ -6204,6 +6456,28 @@ export type Database = {
         }
         Relationships: []
       }
+      past_paper_search_records: {
+        Row: {
+          answer: string | null
+          diagram_path: string | null
+          external_url: string | null
+          grade: string | null
+          id: string | null
+          marks: number | null
+          page_end: number | null
+          page_start: number | null
+          paper_label: string | null
+          question: string | null
+          question_number: string | null
+          review_status: string | null
+          subject: string | null
+          subtopic: string | null
+          topic: string | null
+          year: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       award_xp: {
@@ -6437,6 +6711,7 @@ export type Database = {
       }
       join_class_with_code: { Args: { _code: string }; Returns: string }
       join_school_with_code: { Args: { _code: string }; Returns: string }
+      mark_parent_update_read: { Args: { _id: string }; Returns: undefined }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -6463,6 +6738,16 @@ export type Database = {
       save_result_marks: {
         Args: { _batch_id: string; _entries: Json }
         Returns: undefined
+      }
+      school_staff_directory: {
+        Args: { _offset?: number; _school_id: string }
+        Returns: {
+          full_name: string
+          staff_number: string
+          staff_position: string
+          subjects: string
+          user_id: string
+        }[]
       }
       school_workspace_roster: {
         Args: { _offset?: number; _school_id: string }
@@ -6505,6 +6790,16 @@ export type Database = {
       teacher_owns_class: { Args: { _class_id: string }; Returns: boolean }
       transition_result_batch: {
         Args: { _action: string; _batch_id: string; _note?: string }
+        Returns: undefined
+      }
+      update_school_staff: {
+        Args: {
+          _position: string
+          _school_id: string
+          _staff_number: string
+          _subjects: string
+          _user_id: string
+        }
         Returns: undefined
       }
     }

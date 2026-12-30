@@ -31,6 +31,7 @@ export default function AccountMenu({ large = false, className }: { large?: bool
       <DropdownMenuSeparator />
       {focused && <>
         <DropdownMenuItem onClick={() => navigate('/academic-results')} className={item}><BarChart3 className="h-4 w-4" /> School results & certificates</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => navigate('/ecz?tab=papers')} className={item}><FolderOpen className="h-4 w-4" /> ECZ past-paper archive</DropdownMenuItem>
         <DropdownMenuItem onClick={() => navigate('/resources')} className={item}><FolderOpen className="h-4 w-4" /> Resources</DropdownMenuItem>
         <DropdownMenuItem onClick={() => navigate('/community')} className={item}><Users className="h-4 w-4" /> Community</DropdownMenuItem>
         <DropdownMenuSeparator />

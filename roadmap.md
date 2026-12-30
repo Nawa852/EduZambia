@@ -46,6 +46,13 @@
 
 ## Connected parent, school and results continuation
 - [x] Parent and school home/navigation now use the uploaded Synapse style and real records; signed-in home rendering checked. Existing family tools retained.
-- [ ] School-reviewed result entry, publication, family distribution, certificates and audit implemented; real end-to-end acceptance remains unverified. Temporary account test failed at school creation; repeated sandbox pauses expired test sessions.
+- [x] School-reviewed results end-to-end acceptance: school UI creation/read-back, teacher marks/submit, denied teacher approval, school approve/publish, learner/parent results and certificate PDF/notifications/reload verified with separate temporary accounts.
 - [x] Fifteen focused regression tests pass; signed-in academic results/certificate empty states checked at phone and desktop sizes. Latest compilation clean; report updated.
 - [ ] Full remaining specification: archive ingestion, licensed full anatomy atlas, ClassCheck, audio inventory, external imports and aggregate term report/correction workflows. Needs authoritative sources/integration choices and further implementation; do not claim completion.
+
+## Register, staff and cross-account acceptance
+- [x] Private manual learner creation/editing, daily attendance save/reload, mobile layout, audit and cross-account privacy verified. Enrolled-account addition exists; full bulk learner intake and manual-record results are not included.
+- [x] School creation/read-back/reload, private staff directory, detail editing/save and membership removal/reload verified.
+- [x] Three Project monitoring findings resolved: results route finding stale; duplicate lesson opening and random variation defects fixed and tested. Parent read-receipt permission defect also fixed and verified.
+- [x] Teacher marks → school approval/publication → learner/parent certificate PDF, private prepublication access, duplicate-publish denial and child-scoped family views verified.
+- [ ] Full archive remains incomplete: 473 catalogue-linked records across 24 subject labels, 2009–2024; one 2024 Maths GCE cover and four reviewed text-only questions indexed and searchable. Remaining PDFs, diagrams, Grade 7/9 catalogue and official answers need source review; no complete-archive claim.

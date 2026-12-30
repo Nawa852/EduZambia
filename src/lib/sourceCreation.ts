@@ -15,3 +15,5 @@ export function validYearRange(from:string,to:string) {return (!from||/^\d{4}$/.
 export function escapeSearch(text:string) {return text.replace(/[%,()\\]/g,' ').replace(/_/g,' ').trim();}
 
 export function reusableNoteText(content:string) {try{const d=JSON.parse(content);if(d.kind==='study-set')return [d.pack?.summary,...(d.pack?.keyPoints||[]),...(d.pack?.flashcards||[]).map(c=>`${c.q}\n${c.a}`),d.source].filter(Boolean).join('\n\n');if(d.kind==='lesson-set')return [...(d.components||[]).map(c=>`## ${c.title}\n${c.body}`),d.source].filter(Boolean).join('\n\n');}catch{}return content.replace(/<!--teacher-draft:[^]*?-->/g,'');}
+
+export function shouldAutosaveCreation(current:CreationDraft,openingSnapshot:string){return JSON.stringify(current)!==openingSnapshot&&(current.sources.length>0||!!current.instructions.trim());}

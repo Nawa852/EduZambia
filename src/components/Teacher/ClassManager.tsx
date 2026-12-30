@@ -15,6 +15,7 @@ import {
   Plus, Users, Copy, Upload, UserPlus, Archive, ArchiveRestore, Loader2, Trash2, GraduationCap,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import ClassRegister from './ClassRegister';
 
 interface ClassRow {
   id: string;
@@ -318,6 +319,7 @@ export const ClassManager: React.FC = () => {
               </SheetHeader>
 
               <div className="mt-5 space-y-5">
+                <ClassRegister key={active.id} classId={active.id} />
                 <Card className="rounded-2xl bg-primary/5 border-primary/20">
                   <CardContent className="p-4">
                     <p className="text-xs text-muted-foreground mb-1">Join code — students enter this to be added</p>

@@ -42,6 +42,7 @@ const SchoolSettingsPage: React.FC = () => {
   const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const save = async () => {
+    if (!user) { toast.error('Sign in to save your school'); return; }
     if (!form.name.trim()) { toast.error('Add your school name'); return; }
     setSaving(true);
     const payload = { ...form, emis_number: form.emis_number || null, motto: form.motto || null, address: form.address || null, logo_url: form.logo_url || null };
@@ -86,10 +87,10 @@ const SchoolSettingsPage: React.FC = () => {
 
       <Card className="space-y-4 rounded-2xl border-border/50 p-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          <div><Label>School name</Label><Input disabled={readOnly} value={form.name} onChange={(e) => set('name', e.target.value)} /></div>
-          <div><Label>EMIS number</Label><Input disabled={readOnly} value={form.emis_number} onChange={(e) => set('emis_number', e.target.value)} /></div>
-          <div><Label>Motto</Label><Input disabled={readOnly} value={form.motto} onChange={(e) => set('motto', e.target.value)} /></div>
-          <div><Label>Address</Label><Input disabled={readOnly} value={form.address} onChange={(e) => set('address', e.target.value)} /></div>
+          <div><Label>School name</Label><Input aria-label="School name" disabled={readOnly} value={form.name} onChange={(e) => set('name', e.target.value)} /></div>
+          <div><Label>EMIS number</Label><Input aria-label="EMIS number" disabled={readOnly} value={form.emis_number} onChange={(e) => set('emis_number', e.target.value)} /></div>
+          <div><Label>Motto</Label><Input aria-label="Motto" disabled={readOnly} value={form.motto} onChange={(e) => set('motto', e.target.value)} /></div>
+          <div><Label>Address</Label><Input aria-label="Address" disabled={readOnly} value={form.address} onChange={(e) => set('address', e.target.value)} /></div>
           <div className="flex items-end gap-3">
             <div><Label>Main colour</Label><Input disabled={readOnly} type="color" className="h-10 w-20 p-1" value={form.primary_color} onChange={(e) => set('primary_color', e.target.value)} /></div>
             <div><Label>Accent</Label><Input disabled={readOnly} type="color" className="h-10 w-20 p-1" value={form.secondary_color} onChange={(e) => set('secondary_color', e.target.value)} /></div>

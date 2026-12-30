@@ -57,9 +57,9 @@ const ParentUpdatesPage: React.FC = () => {
   const open = async (id: string, unread: boolean) => {
     setOpenId((c) => (c === id ? null : id));
     if (unread) {
-      const { error } = await supabase.from('parent_updates').update({ read_at: new Date().toISOString() }).eq('id', id);
+      const { error } = await supabase.rpc('mark_parent_update_read',{_id:id});
       if (error) { toast.error('Could not mark this update read'); return; }
-      qc.invalidateQueries({ queryKey: ['parent-updates', user?.id] });
+      await Promise.all([qc.invalidateQueries({ queryKey: ['parent-updates', user?.id] }),qc.invalidateQueries({queryKey:['family-record-counts']})]);
     }
   };
 
