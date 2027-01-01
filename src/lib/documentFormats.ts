@@ -49,7 +49,7 @@ export interface SchemeDocument {
 }
 
 const schemeCss = `@page{size:A4 landscape;margin:12mm 10mm 14mm;@bottom-center{content:"Page " counter(page) " of " counter(pages);font:9pt Arimo,Arial,sans-serif;color:#111}}@page:first{@bottom-center{content:none}}
-body{font-family:Arimo,Arial,Helvetica,sans-serif;font-size:9.5pt;line-height:1.35}
+body{font-family:Arimo,Arial,Helvetica,sans-serif;font-size:8.5pt;line-height:1.35}
 .cover{text-align:center;padding:4mm 14mm 0;page-break-after:always;break-after:page}
 .cover img{height:30mm}.roz{margin:3mm 0 0;font-weight:700;letter-spacing:.22em;color:#5b5346;font-size:11pt}.moe{margin:1mm 0 0;letter-spacing:.2em;color:#948b7b;font-size:10pt}
 .cover h1{font-family:Tinos,'Times New Roman',serif;font-size:36pt;color:#b4472b;margin:6mm 0 0;line-height:1.1}.bar{width:52mm;height:1px;border-top:2.5px solid #b4472b;margin:2mm auto 3mm}
@@ -59,8 +59,8 @@ body{font-family:Arimo,Arial,Helvetica,sans-serif;font-size:9.5pt;line-height:1.
 .pairs{display:grid;grid-template-columns:1fr 1fr;column-gap:0}.pair{display:flex;justify-content:space-between;gap:4mm;border-bottom:1px solid #8f897c;padding:3.2mm 6mm 1mm 0;font-size:11.5pt}.pair span{color:#5b5346}.pair b{text-align:right}
 .signs{display:flex;justify-content:center;gap:16mm;margin-top:20mm}.signs div{width:76mm;border-top:1.5px solid #111;padding-top:2mm;font-size:10pt}.signs b{display:block;font-size:11pt}.signs span{color:#5b5346}
 .term{font-size:13pt;font-weight:700;margin:0 0 4mm;text-transform:uppercase}
-table.scheme{width:100%;border-collapse:collapse;table-layout:fixed}table.scheme th,table.scheme td{border:1.5px solid #111;padding:2.2mm 2mm;vertical-align:top;text-align:left;word-wrap:break-word;overflow-wrap:anywhere}
-table.scheme th{text-align:center;vertical-align:middle;font-size:9.5pt;padding:3mm 1.5mm}table.scheme thead{display:table-header-group}table.scheme tr{page-break-inside:avoid;break-inside:avoid}
+table.scheme{width:100%;border-collapse:collapse;table-layout:fixed}table.scheme th,table.scheme td{border:1.5px solid #111;padding:1.8mm 1.8mm;vertical-align:top;text-align:left;word-wrap:break-word;overflow-wrap:anywhere}
+table.scheme th{text-align:center;vertical-align:middle;font-size:8.5pt;padding:3mm 1.5mm}table.scheme thead{display:table-header-group}table.scheme tr{page-break-inside:avoid;break-inside:avoid}
 td.event{text-align:center;font-weight:700;letter-spacing:.08em;vertical-align:middle;padding:5mm}
 @media screen{.cover{border-bottom:1px dashed #bbb;padding-bottom:10mm;margin-bottom:10mm}.sheet.wide .inner{min-width:1000px}}`;
 
@@ -97,7 +97,7 @@ export interface LessonPlanRow { content: string; minutes?: string; teacher: str
 export interface LessonPlanDocument {
   crest: string; teacher: string; school: string; grade: string; subject: string; date: string; time: string; duration: string; pupils: string;
   topic: string; subTopic: string; outcomes: string[]; rationale: string; prerequisite: string; references: string; teachingAids: string;
-  rows: LessonPlanRow[]; homework: string; evaluation: string;
+  rows: LessonPlanRow[]; homework: string; evaluation: string; objective?: string; goal?: string; textbookReferences?: string;
 }
 
 const planCss = `@page{size:A4 portrait;margin:12mm 13mm 14mm}
@@ -124,7 +124,7 @@ export function lessonPlanHtml(doc: LessonPlanDocument) {
 <div class="rule"></div>
 <div class="fields">${field('NAME', doc.teacher)}${field('DATE', doc.date)}${field('SCHOOL', doc.school)}${field('TIME', doc.time)}${field('GRADE', doc.grade)}${field('DURATION', duration)}${field('SUBJECT', doc.subject)}${field('NO. OF PUPILS', doc.pupils)}${field('TOPIC', doc.topic, true)}${field('SUB TOPIC', doc.subTopic, true)}</div>
 ${outcomes.length ? `<div class="sec"><h3>Learning Outcomes:</h3><ol>${outcomes.map((outcome, index) => `<li>${index + 1}. ${text(outcome)}</li>`).join('')}</ol></div>` : ''}
-${section('Rationale', doc.rationale)}${section('Prerequisite Knowledge', doc.prerequisite)}${section('References', doc.references)}${section('Teaching Aids', doc.teachingAids)}
+${section('Learning Objective', doc.objective ?? '')}${section('Lesson Goal', doc.goal ?? '')}${section('Rationale', doc.rationale)}${section('Prerequisite Knowledge', doc.prerequisite)}${section('References', doc.references)}${section('Textbook References', doc.textbookReferences ?? '')}${section('Teaching Aids', doc.teachingAids)}
 <h2 class="dev">LESSON DEVELOPMENT</h2>
 <table class="dev"><colgroup><col style="width:22%"><col style="width:28%"><col style="width:28%"><col style="width:22%"></colgroup><thead><tr><th>CONTENT</th><th>TEACHER'S ACTIVITY</th><th>LEARNERS' ACTIVITY</th><th>METHOD</th></tr></thead><tbody>${rows}</tbody></table>
 ${section('Homework', doc.homework)}${section('Evaluation', doc.evaluation)}

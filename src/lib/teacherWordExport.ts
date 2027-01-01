@@ -1,15 +1,27 @@
-import { Document, Packer, Paragraph, TextRun, Table, TableCell, TableRow, WidthType, HeadingLevel } from 'docx';
+import { Document, Packer, Paragraph, TextRun, Table, TableCell, TableRow, WidthType, HeadingLevel, ImageRun, AlignmentType } from 'docx';
 import { saveAs } from 'file-saver';
+import { notePictures } from './documentFormats';
+import { pictureLinks } from './noteImages';
 
 function runs(text: string) {
   return text.split(/(\*\*[^*]+\*\*)/g).map(part => new TextRun({text:part.replace(/^\*\*|\*\*$/g,''),bold:part.startsWith('**')}));
 }
 /** Preserve editable table cells instead of exporting raw Markdown pipes. */
 export async function exportTeacherWord(title: string, markdown: string) {
+  const links = await pictureLinks(notePictures(markdown).files);
   const children: (Paragraph | Table)[] = [];
   const lines = markdown.split('\n');
   for (let i=0;i<lines.length;i++) {
     const line=lines[i];
+    const picture=line.trim().match(/^!\[([^\]]*)\]\(img:([\w.-]+)\)$/);
+    if(picture){
+      const url=links[picture[2]];if(!url)throw new Error('A picture could not be opened.');
+      const response=await fetch(url);if(!response.ok)throw new Error('A picture could not be opened.');
+      const blob=await response.blob();const bitmap=await createImageBitmap(blob);const width=Math.min(bitmap.width,460);const height=width*bitmap.height/bitmap.width;
+      children.push(new Paragraph({alignment:AlignmentType.CENTER,children:[new ImageRun({type:'jpg',data:new Uint8Array(await blob.arrayBuffer()),transformation:{width,height}})]}));
+      if(picture[1])children.push(new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({text:picture[1],italics:true})]}));
+      bitmap.close();continue;
+    }
     if (line.trim().startsWith('|')) {
       const rows: string[][]=[];
       while (i<lines.length && lines[i].trim().startsWith('|')) {
