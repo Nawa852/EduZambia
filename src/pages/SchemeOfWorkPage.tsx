@@ -25,7 +25,7 @@ import { groundSchemeWeek } from '@/lib/curriculumGrounding';
 import { manualTeacherSource, sourceText, type TeacherSource } from '@/lib/teacherWorkspace';
 import { printHtml } from '@/lib/printDocument';
 import { schemeColumns, schemeHtml } from '@/lib/documentFormats';
-import crest from '@/assets/zambia-coat-of-arms.png.asset.json';
+import crest from '@/assets/zambia-letterhead.png.asset.json';
 import { useProfile } from '@/hooks/useProfile';
 import {
   autoSchemePlans, emptySchemePlans, schemePlanReady, schemePlanSelection,

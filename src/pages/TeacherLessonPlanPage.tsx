@@ -20,7 +20,7 @@ import { invokeLessonGenerator } from '@/lib/lessonGeneration';
 import { createNote, updateNote } from '@/lib/notesWorkspace';
 import { printHtml } from '@/lib/printDocument';
 import { lessonPlanHtml } from '@/lib/documentFormats';
-import crest from '@/assets/zambia-coat-of-arms.png.asset.json';
+import crest from '@/assets/zambia-letterhead.png.asset.json';
 import { useSchool } from '@/hooks/useSchool';
 import { useProfile } from '@/hooks/useProfile';
 import { Textarea } from '@/components/ui/textarea';

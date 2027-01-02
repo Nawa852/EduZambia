@@ -11,7 +11,8 @@ export async function printHtml(html: string) {
   if (!win || !doc) { frame.remove(); return; }
   const pictures = Array.from(doc.images).filter(image => !image.complete).map(image => new Promise<void>(resolve => { image.onload = () => resolve(); image.onerror = () => resolve(); }));
   const wait = Promise.all([doc.fonts?.ready, ...pictures]);
-  await Promise.race([wait, new Promise(resolve => setTimeout(resolve, 6000))]);
+  await wait;
+  if(Array.from(doc.images).some(image=>!image.naturalWidth)){frame.remove();throw new Error('A picture could not be loaded. Reopen the document before printing.');}
   win.addEventListener('afterprint', () => frame.remove(), { once: true });
   win.focus();
   win.print();

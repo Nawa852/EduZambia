@@ -105,3 +105,10 @@
 - [x] School and parent screens, first pass: compact tappable Home cards (four across on computers), setup card first for a new school, top menu no longer cut off on computers, search boxes only when there is something to search, softer empty states.
 - [ ] School and parent screens with real data (class lists, timetable grid, attendance tables, results, child page) were not reviewed in this pass.
 - [ ] Teacher and student screens polish — not started.
+
+
+## Sample teacher document layouts
+- [x] Notes use numbered sections, green objectives/summary panels, amber exit ticket, metadata and inline captioned pictures; sample-derived lesson plans use Ministry letterhead and the four-column development table; CBC scheme prints a landscape cover and nine columns while OBC retains knowledge/skill/values.
+- [x] Notes can take private uploaded images, accessible Question Bank diagrams, Mermaid process diagrams and generated labelled drawings; images stay referenced in saved drafts and Word exports. The drawing function is deployed; independent access review returned no critical/high findings.
+- [x] Document rule suites passed (45 checks across configured projects); signed-in UI check used intercepted sample notes, confirming sections, flowchart, edit/preview and lesson-plan layout on desktop and phone. Sample plan/scheme HTML was printed to PDFs to inspect tables and pagination.
+- [ ] Live drawing generation and uploaded/past-paper image save → reload → Word download were not exercised. Exact pagination across every browser and older document layouts are not guaranteed; sample scientific content is not endorsed as correct or verified curriculum.

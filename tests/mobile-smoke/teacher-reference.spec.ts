@@ -6,7 +6,7 @@ const setup:TeacherSetup={school:'Example School',teacher:'Teacher',tsNo:'TS1234
 test('sample lesson output requests the four progression columns and supplied duration',()=>{
   const prompt=teacherTemplateInstructions('lesson-plan',setup);
   expect(prompt).toContain("CONTENT | TEACHER'S ACTIVITY | LEARNERS' ACTIVITY | METHOD");
-  expect(prompt).toContain('exactly 40 minutes');expect(prompt).toContain('Leave LEARNER'S EVALUATION and TEACHER'S EVALUATION as blank lines');
+  expect(prompt).toContain('exactly 40 minutes');expect(prompt).toContain("Leave LEARNER'S EVALUATION and TEACHER'S EVALUATION as blank lines");
 });
 test('teacher-selected references cannot be replaced with invented books or pages',()=>{
   expect(teacherTemplateInstructions('scheme',setup)).toContain('Use only the teacher-listed references');

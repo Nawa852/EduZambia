@@ -28,7 +28,7 @@ import { printWorkspaceElement } from '@/lib/printWorkspace';
 import { printHtml } from '@/lib/printDocument';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { generatedPlanHtml } from '@/lib/generatedPlanFormat';
-import crest from '@/assets/zambia-coat-of-arms.png.asset.json';
+import crest from '@/assets/zambia-letterhead.png.asset.json';
 import { insertPicture, notePictures } from '@/lib/documentFormats';
 import { fillDrawings } from '@/lib/noteImages';
 import NotePictures from './NotePictures';
